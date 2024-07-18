@@ -1,5 +1,18 @@
 /* RTP_Gobilda_Robot_Arm_Due_Controller.ino
   by Rowan Patterson
+  V3 development and debugging work recommenced in July 2024 after break
+
+###TODO:   ****************************************************************************
+ - migrate from MPU6050 to BNO085
+ - code for base rotation sensor QTRX-HD-09A
+ - current sensor 6x ACS712 integration 
+ - ROS integration
+ - investigate second USB port for increased ROS/Serial monitor capabilty?
+ - integrate positional feedback from MPU/IMU
+ - implement cartesian command
+ - debug using arrays for pre-recorded poses and implement "goto" command
+ - implement gripper control command [grip <value>] where values can be open, a number of mm, or close (currently joint 6,<ticks>)
+************************************************************************************
 
 	An Arduino Due sketch to control an RRRRR robot arm constructed from GoBilda
 	build system components. The servos are controlled by an Adafruit PCA9685 I2C PWM 
@@ -42,18 +55,18 @@
     Sensor / Peripheral Types
       MPU6050 wrist motion detector 
       QTRX-HD-09A base rotation encoder
-      PCA9685 servo driver board 
+      PCA9685 I2C servo driver board 
       ACS712 current sensors (multiplexed through a 74HC4051)
 
     Arduino Due Pin Usage
-      A0 - (Input)  Base Rotation encoder (outside track)
+      A0 - (Input)  Base Rotation encoder (inside track, low bit)
       A1 - (Input)  Base Rotation encoder 
       A2 - (Input)  Base Rotation encoder 
       A3 - (Input)  Base Rotation encoder 
       A4 - (Input)  Base Rotation encoder 
       A5 - (Input)  Base Rotation encoder 
       A6 - (Input)  Base Rotation encoder 
-      A7 - (Input)  Base Rotation encoder (inside track)
+      A7 - (Input)  Base Rotation encoder (outside track, high bit)
       A8 - (Input)  Current Sensor, Multiplexor Common 
       D2 - (Output) Current Sensor, Multiplexor Selector S0
       D3 - (Output) Current Sensor, Multiplexor Selector S1
@@ -91,50 +104,63 @@
       D4 - (Input) Current Sensor, Multiplexor Selector S2
       5V - power from Arduino (**** NOTE - shield is 5V even though base Due voltage is 3.3V. A8 Output signals have been reduced.)
 
-
   */
 
 //Libraries & Pre-requisites
   #include <Wire.h>
-  #include <Adafruit_PWMServoDriver.h>
-  #include <Adafruit_MPU6050.h>
-  #include <array> 
-  #include <QTRSensors.h>
+  #include <Adafruit_PWMServoDriver.h> // Library for PCA9685 servo board
+  #include <Adafruit_MPU6050.h> // Library for MPU6050 sensor 
+  #include <array>  // Library for Arduino datatype used for pose configuration 
+  #include <QTRSensors.h> // Library for QTRX-HD-09A
   using namespace std;
   #ifndef ARDUINO_SAM_DUE
     #warning Sketch is designed for Arduino DUE (SAM3x) board. 
   #endif 
 
 //Compiler constants
-  #define RTP_DEBUG true //Comment out to turn off debug mode
-  #define RTP_TRACE_DEBUG true //Verbose debug mode printing each function named on entry. Coment out to turn off.
+  //#define RTP_DEBUG true //General debug output to serial monitor. Comment out to turn off.
+  #define RTP_INIT_DEBUG true //Initial setup debug output to serial monitor. Comment out to turn off.
+  #define RTP_DIAG_DEBUG true //Sets publishDiagnostics() routine to print pose detail periodically. Comment out to turn off.
+  //#define RTP_TRACE_DEBUG true //Function trace debug mode printing each function named on entry. Comment out to turn off.
   //#define ROS_IO true.    //comment out to select Serial Monitor IO. define to select ROS IO
   #define OSC_FREQ 26315000 // Calibration for the Oscillator on this specific PCA9685 instance to achieve SERVO_FREQ. Checked on oscilloscope.
   #define SERVO_FREQ 50 // PWM Pulse frequency in Hz 
   #define SET_FREQ_WAIT 10 // Wait time for setPWMFreq function to complete
-  //###TODO ROTATION_SPEED_DEGREES will be different for the new geared shoulder servo
-  #define ROTATION_SPEED_DEGREES 60 // Number of degrees of travel for servoRotationSpeed calculations
+  #define ROTATION_SPEED_DEGREES 60 // Number of degrees of travel for servoRotationSpeed calculations from the servo datasheet information
   //###TODO Should step size be a variable which can be adjusted from CMD line?
   #define STEP_SIZE 1 // Number of ticks per servo movement step
   #define BUF_LENGTH 128  // Buffer for the incoming command. 
   #define NUM_JOINTS 6 // Number of servo joints in the robot arm 
   #define NUM_RECORDED_POSES 1 // Number of poses (i.e., rows) in recordedPose array
+  #define PCA9685_ADDRESS 0x40 // I2C of PCA9685
+  #define QTRA_SENSOR_COUNT 8 // Number of tracks used in the QTRA refelctive sensor array to read the base rotation encoder wheel.
+
 
 //Constants
   const int8_t pwmPort [NUM_JOINTS] =            {   1,   2,   3,   4,   5,   6}; //Define PCA9685 port for each joint
   // Define the configuration space of the robot arm.  WARNING: Workspace will be more limited (most commonly by a tabletop)
   // Values are ticks out of 4095 defining the endpoint of the high PWM pulse. Ref. PCA9685 library setPWM() method.
   const int16_t jointMin[NUM_JOINTS] =           {  95, 170,  95,  95,  95,  95};  //WARNING: Min and Max should be symetrical around centre 
-  const int16_t jointCentre[NUM_JOINTS] =        { 300, 300, 300, 300, 300, 300}; 
+  const int16_t jointCentre[NUM_JOINTS] =        { 300, 300, 300, 300, 300, 300};  //expressed as PWM "ticks" out of 4095
   const int16_t jointMax[NUM_JOINTS] =           { 505, 430, 505, 505, 505, 505};
   // Values are degrees of rotation matching the configuration space above.
   const int16_t jointMinDeg[NUM_JOINTS] =        { -90,-112, -90, -90, -90, -90};  //WARNING: Min and Max should be symetrical around centre 
-  const int16_t jointCentreDeg[NUM_JOINTS] =     {   0,   0,   0,   0,   0,   0}; 
+  const int16_t jointCentreDeg[NUM_JOINTS] =     {   0,   0,   0,   0,   0,   0};  //expressed as degrees
   const int16_t jointMaxDeg[NUM_JOINTS] =        {  90, 112,  90,  90,  90,  90};
   // Joint speeds and wait times
   const int16_t servoRotationSpeed[NUM_JOINTS] = { 200,2100, 200, 200, 200, 200}; //For each joint, microseconds per ROTATION_SPEED_DEGREES of servo travel (including any gearing) from servo datasheet
   const int16_t startWait[NUM_JOINTS] =          { 250,5000, 250, 250, 250, 250}; //Wait time for joint to achieve start position
-  const unsigned long diagWait = 5000; //Wait time between publishing diagnostics (milliseconds)
+  const unsigned long diagWait = 15000; //Wait time in milliseconds between publishDiagnostics() 
+  // Reflected Binary (Gray) Code to Degrees - Array values (rounded degrees) indexed by 8-bit Gray scale value. This needs to match the specific encoder layout and bit order chosen. See configuration spreadsheet. 
+  const int16_t grayCodeToDegreees[256] = {140, 260, 80, 320, 170, 230, 50, 350, 125, 275, 95, 305, 185, 215, 35, 5, 147, 253, 73, 327, 163, 237, 57, 343, 118, 282, 102, 298, 192, 208, 28, 12,
+                                           136, 264, 84, 316, 174, 226, 46, 354, 129, 271, 91, 309, 181, 219, 39, 1, 151, 248, 68, 331, 158, 241, 61, 338, 113, 286, 106, 293, 196, 203, 23, 16, 
+                                           142, 258, 78, 322, 168, 232, 52, 348, 123, 277, 97, 303, 187, 213, 33, 7, 146, 254, 74, 326, 164, 236, 56, 344, 119, 281, 101, 299, 191, 209, 29, 11, 
+                                           135, 265, 85, 315, 175, 225, 45, 355, 130, 270, 90, 310, 180, 220, 40, 0, 153, 247, 67, 333, 157, 243, 63, 337, 112, 288, 108, 292, 198, 202, 22, 18, 
+                                           139, 261, 81, 319, 171, 229, 49, 351, 126, 274, 94, 306, 184, 216, 36, 4, 149, 251, 71, 329, 161, 239, 59, 341, 116, 284, 104, 296, 194, 206, 26, 14, 
+                                           137, 262, 82, 317, 172, 227, 47, 352, 127, 272, 92, 307, 182, 217, 37, 2, 150, 250, 70, 330, 160, 240, 60, 340, 115, 285, 105, 295, 195, 205, 25, 15, 
+                                           143, 257, 77, 323, 167, 233, 53, 347, 122, 278, 98, 302, 188, 212, 32, 8, 144, 255, 75, 324, 165, 234, 54, 345, 120, 279, 99, 300, 189, 210, 30, 9, 
+                                           133, 267, 87, 313, 177, 223, 43, 357, 132, 268, 88, 312, 178, 222, 42, 358, 154, 246, 66, 334, 156, 244, 64, 336, 111, 289, 109, 291, 199, 201, 21, 19};
+
 
 //Enumerations and Types
   enum jointIndex { // more easily reference indices of the configuration matrices by joint number
@@ -159,13 +185,13 @@
   }; 
 
 //Variables
-  jointStateType jointState[NUM_JOINTS] = {joint_Idle,joint_Idle,joint_Idle,joint_Idle,joint_Idle,joint_Idle};
-  armStateType armState = arm_Idle; 
+  jointStateType jointState[NUM_JOINTS] = {joint_Idle,joint_Idle,joint_Idle,joint_Idle,joint_Idle,joint_Idle}; // Whether each joint is calculated moving or idle.
+  armStateType armState = arm_Idle; // If all the joints are idle then the arm is idle, if any is moving then the arm is moving.
   diagStateType diagState = diag_Waiting;
-  int16_t nextPose[NUM_JOINTS] ; //Queued next position the arm will move to after targetPose is reached
-  int16_t targetPose[NUM_JOINTS] ; //Position the arm is moving to, composed of 6 joint angles
-  int16_t nextStepPose[NUM_JOINTS] ; //The next step the arm is moving to on the path to TargetPose
-  int16_t prevPose[NUM_JOINTS]; //Last position of arm
+  int16_t nextPose[NUM_JOINTS] =  {   0,   0,   0,   0,   0,   0}; //Queued next position the arm will move to after targetPose is reached
+  int16_t targetPose[NUM_JOINTS] =  {   0,   0,   0,   0,   0,   0}; //Position the arm is moving to, composed of 6 joint angles
+  int16_t nextStepPose[NUM_JOINTS] =  {   0,   0,   0,   0,   0,   0}; //The next step the arm is moving to on the path to TargetPose. For smoothing / contolling movement path.
+  int16_t prevPose[NUM_JOINTS]=  {   0,   0,   0,   0,   0,   0}; //Last position of arm
   unsigned long prevPoseTime; //Time in milliseconds that the arm's prevPose was reached
   float stepWait[NUM_JOINTS]; //Time to wait (milliseconds) for a joint to move one tick (/4095) of rotation. This is calculated from servoRotationSpeed in calcJointStepWait()
   unsigned long prevStepTime[NUM_JOINTS]; //The time the current joint stepped movement started
@@ -174,17 +200,20 @@
   sensors_event_t accel;
   sensors_event_t gyro;
   sensors_event_t temp;  
+  uint16_t QTRAsensorValues[QTRA_SENSOR_COUNT]; //Raw values read from base rotation encoder
+  uint8_t QTRAgrayCode; // Reflected Binary (Gray) Code calculated from sensor raw values
   static bool do_echo = true;
+  bool mpu_status_ok = false;
   // Test of Array use for recorded Poses
- 
-  array<array<int16_t, NUM_JOINTS>, NUM_RECORDED_POSES> recordedPose = {
+   array<array<int16_t, NUM_JOINTS>, NUM_RECORDED_POSES> recordedPose = {
     { 300, 300, 300, 300, 300, 300} // Standing Straight up
   };
 
 //Library object instantiation
-  Adafruit_PWMServoDriver pwm = Adafruit_PWMServoDriver(0x40, Wire);
+  Adafruit_PWMServoDriver pwm = Adafruit_PWMServoDriver(PCA9685_ADDRESS, Wire);
   Adafruit_MPU6050 mpu; // on Wire1 ref. mpu.begin()
   Adafruit_Sensor *mpu_temp, *mpu_accel, *mpu_gyro;
+  QTRSensors qtr;
 
 void setup() { //--------------------------------------------------------------
   #ifdef ROS_IO
@@ -193,22 +222,46 @@ void setup() { //--------------------------------------------------------------
     setupSerialMonitor();
   #endif
   #ifdef RTP_TRACE_DEBUG
-    Serial.println("Debug TRACE is on!");
-    //Serial.println("setup()");
+    Serial.println("Debug TRACE ON");
+    Serial.println("setup()");
   #endif
   #ifdef RTP_DEBUG
-    Serial.println("Debug is on!");
+    Serial.println("Debug ON");
   #endif
   setupArduinoDue();
-  setupPCA9685();
-  setupRobotArm();  
-  setupMPU6050();
-  //###TODO Reorder into C++ function declaration order (declare before call)
+  setupMPU6050();   // Initialise wrist motion detector
+  setupQTRA();      // Initialise base rotation encoder
+  setupPCA9685();   // Initialise I2C PWM interface to servos
+  setupRobotArm();  // Initialise robot arm data structure
+  Serial.println();
 } 
 
-void setupArduinoDue() { 
+void setupROS() { // Setup for Robot Operating System (ROS) IO
   #ifdef RTP_TRACE_DEBUG
-    //Serial.println("setupArduinoDue()");
+    Serial.println("setupROS()");
+  #endif    
+  //###TODO Can ROS IO be set up on second USB port so that serial IO can be done in parallel?
+}
+
+void setupSerialMonitor() { // Setup for Serial IO
+  #ifdef RTP_TRACE_DEBUG
+    Serial.println("setupSerialMonitor()");
+  #endif
+  Serial.begin(115200); 
+  while (!Serial)
+    delay(10); 
+  Serial.println(
+    "\n+-----------------------------------------------+\r\n"
+    "| RTP Gobilda Robot Arm Due PCA9685 Controller  |\r\n"
+    "+-----------------------------------------------+\r\n"
+    " NOTE: Serial Monitor must be set to CR only for command entry.\r\n"
+    " REMEMBER: There is (currently) no positional feedback between the arm joints and the code. The code waits a predicted amount of time for a move to occur."
+  );
+}
+
+void setupArduinoDue() { // Setup Arduino hardware and related variables
+  #ifdef RTP_TRACE_DEBUG
+    Serial.println("setupArduinoDue()");
   #endif
   pinMode(LED_BUILTIN, OUTPUT);
   digitalWrite(LED_BUILTIN, LOW);  
@@ -216,41 +269,58 @@ void setupArduinoDue() {
   prevDiagTime = currentTime;
 }
 
-void setupROS() { // Setup for Robot Operating System (ROS) IO
+void setupMPU6050() { // Setup wrist motion sensor
   #ifdef RTP_TRACE_DEBUG
-    //Serial.println("setupROS()");
-  #endif    
-  //###TODO Can ROS IO be set up on second USB port so that serial IO can be done in parallel?
-}
-
-void setupSerialMonitor() { // Setup for Serial IO
-  #ifdef RTP_TRACE_DEBUG
-    //Serial.println("setupSerialMonitor()");
+    Serial.println("setupMPU6050()");
   #endif
-  Serial.begin(115200); 
-  while (!Serial)
-    delay(10); 
-  Serial.println(
-    "+-----------------------------------------------+\r\n"
-    "| RTP Gobilda Robot Arm Due PCA9685 Controller  |\r\n"
-    "+-----------------------------------------------+\r\n"
-    " NOTE: Serial Monitor must be set to CR only\r\n"
-  );
+  //###TODO seperate out serial IO from future ROSIO
+  mpu_status_ok = mpu.begin(MPU6050_I2CADDR_DEFAULT, &Wire1);
+  if (!mpu_status_ok) {
+    Serial.print("WARNING: MPU6050 I2C Device NOT FOUND at Address: (Wire1 0x");
+    Serial.print (MPU6050_I2CADDR_DEFAULT, HEX);
+    Serial.println (")");
+  } else {
+    Serial.print("OK: MPU6050 I2C Device Found at Address: (Wire1 0x");
+    Serial.print (MPU6050_I2CADDR_DEFAULT, HEX);
+    Serial.println (")");
+  }
 }
 
-void setupPCA9685 () {
+void setupQTRA() { // Setup base absolute rotation encoder
   #ifdef RTP_TRACE_DEBUG
-    //Serial.println("setupPCA9685()");
+    Serial.println("setupQTRA()");
+  #endif
+  qtr.setTypeAnalog();
+  qtr.setSensorPins((const uint8_t[]){A0, A1, A2, A3, A4, A5, A6, A7}, QTRA_SENSOR_COUNT);
+  //###ToDo - 9track array has two control pins, different to example. Does it matter? Assume all tracks are on all the time
+}
+
+void setupPCA9685 () { // Setup I2C PWM servo controller sub-board
+  #ifdef RTP_TRACE_DEBUG
+    Serial.println("setupPCA9685()");
   #endif
   pwm.begin(); 
   pwm.setOscillatorFrequency(OSC_FREQ); 
   pwm.setPWMFreq(SERVO_FREQ);  
   delay(SET_FREQ_WAIT); 
+  // Neither pwm.readPrescale nor pwm.getOscillatorFrequency() are a good test of PCA9685 connectivity here. Testing indicates either can return a valid value even when no PCA9685 is attached. 
+  // Send a test ping to the PCA9685 address
+    Wire.beginTransmission (PCA9685_ADDRESS);
+    if (Wire.endTransmission () == 0) {
+      Serial.print ("OK: PCA9685 I2C Device Found at Address: (Wire 0x");
+      Serial.print (PCA9685_ADDRESS, HEX);
+      Serial.println (")");
+    } else {
+      Serial.print ("WARNING: PCA9685 I2C Device NOT FOUND at Address: (Wire 0x");
+      Serial.print (PCA9685_ADDRESS, HEX);
+      Serial.println (")");
+    }
+  // ###TODO Wire.setClock(400000) //Increase Wire bus to fast 400khz I2C mode
 }
 
-void setupRobotArm() {
+void setupRobotArm() { // Setup robot arm data structure and strike initial pose
   #ifdef RTP_TRACE_DEBUG
-    //Serial.println("setupRobotArm()");
+    Serial.println("setupRobotArm()");
   #endif
   // Check joint config symmetry so that degree <-> tick mapping will work and calculate centre and step wait accurately.
   checkConfigSymmetry();
@@ -258,28 +328,11 @@ void setupRobotArm() {
   calcJointStepWait();
   // Move arm to starting pose
   setStartPose(); 
-
 }
 
-void calcJointStepWait() {
-  // for each joint calculate how long the joint will take to move ROTATION_SPEED_DEGREES. this is then used for a wait delay  
-  //   degrees_per_tick = #degrees_of_travel divided by #ticks_of_travel 
-  //   ms_per_degree = servoRotationSpeed /  ROTATION_SPEED_DEGREES  
-  //   ms_per_tick = degrees per tick * ms per degree
-  //###TODO - these are based on no-load datasheet figures. Need a fudge factor to allow for load?
+void checkConfigSymmetry() { //Check balance of config (max and min travel arcs must be symetrical around centres) so that mapping algorithms work
   #ifdef RTP_TRACE_DEBUG
-    //Serial.println("calcJointStepWait()");
-  #endif
-  for (int8_t i = joint1; i <= joint6; i++) { 
-    stepWait[i] = (float)(jointMaxDeg[i]-jointMinDeg[i]) / (float)(jointMax[i]-jointMin[i]) *
-      (float)servoRotationSpeed[i] / (float)ROTATION_SPEED_DEGREES;
-  }
-}
-
-void checkConfigSymmetry() { //Check balance of config so mapping algorithms work
-  //###TODO - warning messages during ROS IO (search whole sketch)
-  #ifdef RTP_TRACE_DEBUG
-    //Serial.println("checkConfigSymmetry()");
+    Serial.println("checkConfigSymmetry()");
   #endif
   for (int8_t i = joint1; i <= joint6; i++) { 
     if ((jointCentre[i]-jointMin[i]) != (jointMax[i]-jointCentre[i])) {
@@ -293,53 +346,69 @@ void checkConfigSymmetry() { //Check balance of config so mapping algorithms wor
   }
 }
 
+void calcJointStepWait() { // Calculate how fast each joint moves 
+  /* How long does it take each joint to move a distance defined by STEP_SIZE number of PWM ticks (1-4095)?
+     Step size is kept variable for future control over smoothing the robot arm movement.
+     Once calculated at setup from configuration data each joint has a fixed wait delay for each step along the way from the previous pose to the target pose.
+     Each joint's theoretical servo rotation speed is specified as a time to travel an arc of travel expressed in degrees (usually 60 deg see ROTATION_SPEED_DEGREES) defined in the datasheet.   
+     The total arc of movement of each servo measured during calibration is used to map from degrees to ticks 
+
+     For each joint:
+      the arc of movement (delta) expressed in PWM ticks is jointMax[i]-jointMin[i]
+      the arc of movement (deltaDeg) expressed in degrees is jointMaxDeg[i]-jointMinDeg[i]
+      time to travel the full arc deltaTime) is deltaDeg/ROTATION_SPEED_DEGREES*servoRotationSpeed
+      time to travel one PWM tick is deltaTime/delta
+      time to travel STEP_Size is deltaTime/delta*STEP_SIZE
+  */
+  //###TODO - these are based on no-load datasheet figures. Need a fudge factor to allow for load?
+  #ifdef RTP_TRACE_DEBUG
+    Serial.println("calcJointStepWait()");
+  #endif
+  #ifdef RTP_DEBUG
+      //Serial.print("stepwait: ");
+    #endif
+  for (int8_t i = joint1; i <= joint6; i++) { 
+    stepWait[i] = (float)(jointMaxDeg[i]-jointMinDeg[i])
+                  /(float)ROTATION_SPEED_DEGREES * (float)servoRotationSpeed[i]
+                  /(float)(jointMax[i]-jointMin[i]) * STEP_SIZE
+                  ;
+
+    #ifdef RTP_DEBUG
+      //Serial.print(i+1);
+      //Serial.print(" ");
+      //Serial.print(stepWait[i]);
+      //Serial.println("");
+    #endif
+  }
+}
+
 void setStartPose() { // Set start pose and initialise pose variables
   // Move each joint individually to the vertical initial pose
   // Would prefer to move slowly, but problem is we do not know the starting point, so cant use step technique.
   // NB blocking code. OK in setup().
   #ifdef RTP_TRACE_DEBUG
-    //Serial.println("setStartPose()");
+    Serial.println("setStartPose()");
   #endif
-  //###TODO replace this for loop with std::copy()
-  for (int8_t i = joint1; i <= joint6; i++) { 
-    targetPose[i] = jointCentre[i];
-    prevPose[i] = targetPose[i];
-    nextStepPose[i] = targetPose[i];
-    nextPose[i] = targetPose[i];
-    setJoint(i,targetPose[i]);
-    delay(startWait[i]);
+  for (int8_t i = joint1; i <= joint6; i++) { // for each joint
+    targetPose[i] = jointCentre[i];           //Initialise pose tracking arrays
+    nextPose[i] = targetPose[i];              // Set next pose the same as target pose i.e., no next pose queued.
+    setJoint(i,targetPose[i]);                // Tell the joint to move to the new position
+    #ifdef RTP_INIT_DEBUG
+         Serial.print("INIT Setting start pose for joint ");
+         Serial.print(i);
+         Serial.print(" waiting ");
+         Serial.print(startWait[i]);
+         Serial.println("msec. YOU SHOULD SEE THE JOINT MOVING TO INITIAL POSE");
+    #endif
+    delay(startWait[i]);                      // Wait for joint to move    NB: This blocking approach is only used during initial setup. 
   }
-  #ifdef RTP_DEBUG
-    if (nextPose != targetPose) {   //###TODO this doesn't work. is there a std array compare function?
-      Serial.println("ERROR: setStartPose() ARRAY LOGIC FAILURE");
-    }
-  #endif
-  //printPose("recordedPose",recordedPose[1]);  //DEBUG ###TODO trying to get array structure working row by row.
-  //delay(max(max(max(max(max(startWait[joint1],startWait[joint2]),startWait[joint3]),startWait[joint4]),startWait[joint5]),startWait[joint6])); //DEBUG Wait after start pose command sent, the maximum of all the joint start wait times.
 }
 
-void setupMPU6050() {
-  #ifdef RTP_TRACE_DEBUG
-    //Serial.println("setupMPU6050()");
-  #endif
-  //###TODO seperate out serial IO from future ROSIO
-  if (!mpu.begin(MPU6050_I2CADDR_DEFAULT, &Wire1)) {
-    Serial.println("WARNING: Failed to find MPU6050");
-  } else {
-    Serial.println("MPU6050 Found!");
-    //mpu_temp = mpu.getTemperatureSensor();
-    //mpu_temp->printSensorDetails();
-    //mpu_accel = mpu.getAccelerometerSensor();
-    //mpu_accel->printSensorDetails();
-    //mpu_gyro = mpu.getGyroSensor();
-    //mpu_gyro->printSensorDetails();
-  }
-}
 // End of Setup() subroutines
 
 void loop() { //--------------------------------------------------------------
   #ifdef RTP_TRACE_DEBUG
-    //Serial.println("loop()");
+    Serial.println("loop()");
   #endif
   currentTime = millis();
   checkInput();
@@ -350,7 +419,7 @@ void loop() { //--------------------------------------------------------------
 void setJoint(int8_t joint, int16_t pulseEnd) { //Output the PWM signal for the selected Joint
   // Set a joint to a rotation using PWM servo signal   
   #ifdef RTP_TRACE_DEBUG
-    //Serial.println("setJoint()");
+    Serial.println("setJoint()");
   #endif  
   #ifdef RTP_DEBUG
     /*
@@ -364,14 +433,14 @@ void setJoint(int8_t joint, int16_t pulseEnd) { //Output the PWM signal for the 
   pwm.setPWM(pwmPort[joint],0,pulseEnd);
 }
 
-void printPose(char label[12], int16_t pose[6]) {
+void printPose(char label[12], int16_t pose[6]) { // Print a pose's joint angles (in ticks)
   #ifdef RTP_TRACE_DEBUG
     Serial.println("printPose()");
   #endif
   #ifdef ROS_IO
     //###TODO output pose via ROS message
   #else
-    Serial.print("  ");
+    //Serial.print("  ");
     Serial.print(label);
     Serial.print(" ");
     for (int8_t i = joint1; i <= joint6; i++) {
@@ -380,13 +449,13 @@ void printPose(char label[12], int16_t pose[6]) {
     }
     Serial.println(" ");
   #endif
-  #ifdef RTP_TRACE_DEBUG
-    Serial.println("end printPose()");
+  #ifdef RTP_DEBUG
+    //Serial.println("end printPose()");
   #endif
 }
 
-/*
-void degreesToTicks(int16_t poseDeg[6], int16_t pose[6]) {
+/* Not currently used, may be useful in the future
+void degreesToTicks(int16_t poseDeg[6], int16_t pose[6]) { // Convert a pose in degrees to a pose in ticks/4095
   #ifdef RTP_DEBUG
     Serial.println("degreesToTicks()");
   #endif
@@ -394,8 +463,7 @@ void degreesToTicks(int16_t poseDeg[6], int16_t pose[6]) {
     pose[i] = map (poseDeg[i],jointMinDeg[i],jointMaxDeg[i],jointMin[i],jointMax[i]);
   }
 }
-
-void ticksToDegrees(int16_t pose[6], int16_t poseDeg[6]) {
+void ticksToDegrees(int16_t pose[6], int16_t poseDeg[6]) { Convert a pose in ticks/4095 to degrees
   #ifdef RTP_DEBUG
     Serial.println("ticksToDegrees()");
   #endif
@@ -405,34 +473,51 @@ void ticksToDegrees(int16_t pose[6], int16_t poseDeg[6]) {
 }
 */
 
-void updateArmState () {
+bool poseEqual(int16_t pose1[NUM_JOINTS], int16_t pose2[NUM_JOINTS]) {
+  // Compare two poses, return true if they're the same
   #ifdef RTP_TRACE_DEBUG
-    Serial.print("updateArmState(");
+     Serial.println("poseEqual()");
+  #endif
+  for (int8_t i = joint1; i <= joint6; i++) {
+    if (pose1[i] != pose2[i]) {
+      #ifdef RTP_DEBUG
+        //Serial.print("poseEqual() joint exception: ");
+        //Serial.println(i+1);
+      #endif
+      return false;
+    }
+  }
+  return true;
+}
+
+void updateArmState () { //Update the finite state machine for the whole arm
+  #ifdef RTP_TRACE_DEBUG
+    Serial.println("updateArmState()");
   #endif
   switch (armState) {
     case arm_Idle:
-      #ifdef RTP_TRACE_DEBUG
-        Serial.print(" arm_Idle, ");
+      #ifdef RTP_DEBUG
+        //Serial.println("armState: arm_Idle");
       #endif
-      if (nextPose != targetPose) { //New pose command has arrived //###TODO this doesn't work. is there a std array compare function? see debug above in setStartPose()
-        #ifdef RTP_TRACE_DEBUG
-          Serial.print("newPose");
+      if (!poseEqual(nextPose, targetPose)) { //New pose is queued waiting 
+        #ifdef RTP_DEBUG
+          //Serial.println("newPose");
         #endif
-        copy(targetPose, targetPose + NUM_JOINTS, prevPose); // Record most recently completed pose
-        copy(prevPose, prevPose + NUM_JOINTS, nextStepPose); // Reset nextStepPose to the most recently completed pose
+        copy(targetPose, targetPose + NUM_JOINTS, prevPose); // Record most recently completed pose into prevPose
+        copy(nextPose, nextPose + NUM_JOINTS, targetPose);   // NextPose unqueued and set as new target 
         armState = arm_Moving;
       }
       //else do nothing, waiting for next pose to arrive
       break;
     case arm_Moving:
-      #ifdef RTP_TRACE_DEBUG
-        Serial.print("armMoving, ");
+      #ifdef RTP_DEBUG
+        //Serial.println("armState: armMoving");
       #endif
       for (int8_t i = joint1; i <= joint6; i++) { 
         updateJointState(i);    
       }
-      #ifdef RTP_TRACE_DEBUG
-        Serial.print("combineJointState ");
+      #ifdef RTP_DEBUG
+        //Serial.println("combineJointState ");
       #endif
       armState = (armStateType) (           //If all joint states are idle, then arm state becomes idle.
         jointState[joint1] ||
@@ -441,20 +526,21 @@ void updateArmState () {
         jointState[joint4] || 
         jointState[joint5] || 
         jointState[joint6]);      
+      #ifdef RTP_DEBUG
+        //Serial.print("new armState: ");
+        //Serial.println(armState);
+      #endif
       break;
   }
-  #ifdef RTP_TRACE_DEBUG
-    Serial.println(")");
-  #endif
 }
 
-void updateJointState(int8_t joint) {
+void updateJointState(int8_t joint) { //Update the finite state machine for each joint in the arm
   #ifdef RTP_TRACE_DEBUG
-    //Serial.println("updateJointState()");
+    Serial.println("updateJointState()");
   #endif
   switch (jointState[joint]) {
     case joint_Idle:
-      if (nextStepPose[joint] != targetPose[joint]) { // New joint target has arrived
+      if (nextStepPose[joint] != targetPose[joint]) { // Target not yet reached
         jointState[joint] = joint_Moving;
       }
        break;
@@ -475,7 +561,7 @@ void updateJointState(int8_t joint) {
   }
 }
 
-void incrementStep(int16_t joint) {
+void incrementStep(int16_t joint) { //Set the next step to move the joint another step along the way to Target pose.
   #ifdef RTP_TRACE_DEBUG
     Serial.println("incrementStep()");
   #endif
@@ -495,36 +581,36 @@ void incrementStep(int16_t joint) {
   }
 }
 
-void publishDiagnostics() {
+void publishDiagnostics() { // Print out useful KPI and diagnostics
   #ifdef RTP_TRACE_DEBUG
     Serial.println("publishDiagnostics()");
   #endif
-  currentTime = millis(); // Recheck time. This function can be called any time by checkInput(). Without this publishDiagnostics() gets run twice after command.
-    switch (diagState) {
+  switch (diagState) {
     case diag_Waiting:
       if (currentTime - prevDiagTime >= diagWait) {
         diagState = diag_Publishing;
       }
       break;
     case diag_Publishing:
-      #ifdef RTP_DEBUG
-        Serial.print("currentTime ");
-        Serial.print(currentTime);
-        Serial.println(" publishDiagnostics()");
-        printPose("nextPose    ",nextPose);
-        printPose("targetPose  ",targetPose);
-        printPose("nextStepPose",nextStepPose);
-        printPose("prevPose    ",prevPose);   //###TODO this call is hanging when called the first time with prevPose. Why? prevPose malformed after updates to arm and joint state machines?
-        Serial.print("  jointState   ");
+      #ifdef RTP_DIAG_DEBUG
+        Serial.print("DIAG time ");
+        Serial.println(currentTime);
+        //###ToDo: the four printPose calls below generate a compiler warning: deprecated conversion from string constant to 'char*'
+        printPose("DIAG queued nextPose      ",nextPose);
+        printPose("DIAG moving to targetPose ",targetPose);
+        printPose("DIAG via nextStepPose     ",nextStepPose);
+        printPose("DIAG from prevPose        ",prevPose);   
+        Serial.print("DIAG jointState   ");
         for (int8_t i = joint1; i <= joint6; i++) { 
           Serial.print(jointState[i]);
           Serial.print(" ");    
         }
         Serial.println("");
-        Serial.print("  armState     ");
+        Serial.print("DIAG armState     ");
         Serial.println(armState);
         //###TODO Publish interval might be too slow for useful MPU data. Averaging?
         printMPU();
+        printQTRA();
         Serial.println(" ");
       #endif
       prevDiagTime = millis();
@@ -535,41 +621,73 @@ void publishDiagnostics() {
 
 void printMPU() { // Print all MPU6050 readings
   #ifdef RTP_TRACE_DEBUG
-    Serial.println("prinMPU()");
+    Serial.println("printMPU()");
   #endif
-  mpu_temp->getEvent(&temp);
-  mpu_accel->getEvent(&accel);
-  mpu_gyro->getEvent(&gyro);
-  //Temperature  
-  Serial.print("  Temp ");
-  Serial.print(temp.temperature);
-  Serial.println(" deg C");
-  //Accelerometer
-  Serial.print("  Accel X: ");
-  Serial.print(accel.acceleration.x);
-  Serial.print(" \tY: ");
-  Serial.print(accel.acceleration.y);
-  Serial.print(" \tZ: ");
-  Serial.print(accel.acceleration.z);
-  Serial.println(" m/s^2 ");
-  //Gyro
-  Serial.print("  Gyro X: ");
-  Serial.print(gyro.gyro.x);
-  Serial.print(" \tY: ");
-  Serial.print(gyro.gyro.y);
-  Serial.print(" \tZ: ");
-  Serial.print(gyro.gyro.z);
-  Serial.println(" radians/s ");
-  //Serial.println();
+  if (mpu_status_ok) {
+    //WARNING:  DEBUG_ASSUMPTION If there is insufficient power available at the MPU6050 then these getEvent() calls can fail causing a code hang. 
+    //          2024/07/10 purchased a second MPU6050 for testing. Options - test cable length, change I2C bus from 3.3 to 5V, power board from barrel plug not USB
+    mpu_temp->getEvent(&temp);
+    mpu_accel->getEvent(&accel);
+    mpu_gyro->getEvent(&gyro);
+    //Temperature  
+    Serial.print("MPU  Temp ");
+    Serial.print(temp.temperature);
+    Serial.println("MPU deg C");
+    //Accelerometer
+    Serial.print("MPU  Accel X: ");
+    Serial.print(accel.acceleration.x);
+    Serial.print("MPU \tY: ");
+    Serial.print(accel.acceleration.y);
+    Serial.print("MPU \tZ: ");
+    Serial.print(accel.acceleration.z);
+    Serial.println("MPU m/s^2 ");
+    //Gyro
+    Serial.print("MPU  Gyro X: ");
+    Serial.print(gyro.gyro.x);
+    Serial.print("MPU \tY: ");
+    Serial.print(gyro.gyro.y);
+    Serial.print("MPU \tZ: ");
+    Serial.print(gyro.gyro.z);
+    Serial.println("MPU radians/s ");
+    } else {
+    Serial.println("MPU data not available");
+  }
 }
 
-void checkInput() { //Check for command input
+void printQTRA() { // Print all QTRA readings
+  #ifdef RTP_TRACE_DEBUG
+    Serial.println("printQTRA()");
+  #endif
+  qtr.read(QTRAsensorValues); // read raw sensor values
+  Serial.print("QTRA raw sensor values:\t\t");
+  for (uint8_t i = 0; i < QTRA_SENSOR_COUNT; i++) {
+    Serial.print(QTRAsensorValues[i]);
+    Serial.print('\t');
+  }
+  Serial.println();
+  Serial.print("QTRA interpretted values (lowbit to highbit):\t");
+  QTRAgrayCode = 0;
+  for (uint8_t i = 0; i < QTRA_SENSOR_COUNT; i++) {
+    Serial.print(i);
+    Serial.print(":");
+    if (QTRAsensorValues[i] <500) {
+      Serial.print(0);
+    } else {
+      Serial.print(1);
+      QTRAgrayCode = QTRAgrayCode + (1<<i);
+    };
+    Serial.print('\t');
+  }
+  Serial.print("QTRA Gray Code: ");
+  Serial.println(QTRAgrayCode);
+  Serial.print("QTRA Calculated base rotation in degrees: ");
+  Serial.println(grayCodeToDegreees[QTRAgrayCode]);
+}
+
+void checkInput() { //Check for command line input
   #ifdef RTP_TRACE_DEBUG
     Serial.println("checkInput()");
   #endif
-  //###TODO
-  //If input available, then get new Pose vector into buffer. New input overwrites buffer.
-  //If finished last command, and new pose is in queue, Update Pose target
   //###TODO manage input from serial monitor and ROS
   //###TODO seperate ROS from Serial input
   /* Process incoming commands. */
@@ -596,7 +714,7 @@ void checkInput() { //Check for command input
   }
 }
 
-static void exec(char *cmdline) {/* Execute a command. */
+static void exec(char *cmdline) {/* Execute a command from the command line. */
   //###TODO New comands for: poseDegrees; jointDegrees
   #ifdef RTP_TRACE_DEBUG
     Serial.println("exec()");
@@ -606,6 +724,11 @@ static void exec(char *cmdline) {/* Execute a command. */
     Serial.println(
       "+------------------------------------------+\r\n"
       "| help                                     |\r\n"
+      "| ====                                     |\r\n"
+      "|                                          |\r\n"
+      "| NB. pose and joint changes will be queued|\r\n"
+      "| until after the current target pose is   |\r\n"
+      "| reached.                                 |\r\n"
       "|                                          |\r\n"
       "| pose <j1>,<j2>,<j3>,<j4>,<j5>,<j6>       |\r\n"
       "|    - set each joint angle in ticks       |\r\n"
@@ -616,7 +739,7 @@ static void exec(char *cmdline) {/* Execute a command. */
       "| [cartesian <x>,<y>,<z>]                  |\r\n"
       "|    - set x,y,z, pose. not yet impl       |\r\n"
       "| echo <value>                             |\r\n"
-      "|    - set echo off (0) or on (1)          |\r\n"
+      "|    - set command echo off (0) or on (1)  |\r\n"
       "+------------------------------------------+\r\n"
     );
   } else if (strcmp(command, "pose") == 0) {                  // Pose ***
@@ -627,14 +750,10 @@ static void exec(char *cmdline) {/* Execute a command. */
     #ifdef RTP_DEBUG
       printPose("nextPose  ",nextPose);           
     #endif
-    //###TODO update state machines.
   } else if (strcmp(command, "joint") == 0) {                 //Joint ***
     int8_t joint = atoi(strsep(&cmdline, ","))-1;  
     int8_t ticks = atoi(cmdline);
     setNextJoint(joint,ticks);
-    //###TODO What if the arm is already moving to a pose? Do the other joint targets remain as before?
-    //###TODO What if the arm and this joint is already moving, and this command requires a change in direction?
-    //###TODO update state machines.
   } else if (strcmp(command, "diagnose") == 0) {              //Diagnose ***
     diagState = diag_Publishing;
     publishDiagnostics();
@@ -651,7 +770,7 @@ static void exec(char *cmdline) {/* Execute a command. */
   }
 }
 
-void setNextJoint (int16_t joint, int16_t ticks) { // Update a single joint in the next pose queued
+void setNextJoint (int16_t joint, int16_t ticks) { // Update a single joint to the next pose queued
   #ifdef RTP_TRACE_DEBUG
     Serial.println("setNextJoint()");
   #endif
