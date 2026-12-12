@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+._*
+# IDE / editor state
+.theia/
+.vscode/
+.idea/
+build/
+# LaTeX build output
+*.aux
+*.log
+*.synctex.gz
+*.synctex(busy)
+*.fls
+*.fdb_latexmk

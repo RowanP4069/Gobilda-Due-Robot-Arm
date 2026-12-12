@@ -1,0 +1,74 @@
+\documentclass{standalone}
+\usepackage{tikz}
+\usepackage{tikz-3dplot}
+
+% Create a real Gray encoder
+% By v.santos, 2020.
+
+% Based on code from:
+% https://tex.stackexchange.com/questions/326792/tikz-how-to-draw-an-optical-encoder-wheel
+
+\begin{document}
+
+\begin{tikzpicture}
+\pgfmathsetmacro{\Ra}{3.8}          %Minimal internal radius
+\pgfmathsetmacro{\Th}{0.4}          %Crown thickness
+\pgfmathsetmacro{\Nbits}{8}         %Number of bits (2 or more)
+
+\pgfmathsetmacro{\xtraOffset}{0}    %Optional initial angular offset
+\pgfmathsetmacro{\Cbits}{\Nbits-1}  %Aux variable to index bits starting on 0 of up to \Nbits-1
+
+\foreach \nb in {0,1,...,\Cbits}
+{
+%Useful variables inside the loop
+    \pgfmathsetmacro{\Rext}{\Ra+\nb*\Th}      %external radius of circular crown
+    \pgfmathsetmacro{\Rint}{\Rext-\Th}        %internal radius of circular crown
+    \pgfmathsetmacro{\nsectors}{max(2,2^\nb)} %number of sectors of current crown (0th and 1st have both two sectors)
+    \pgfmathsetmacro{\step}{360/\nsectors}    %angular step in current crown
+
+    \ifthenelse{\nb=0}                                    %different offset for first crown
+        {\pgfmathsetmacro{\offset}{180+\xtraOffset}}      %offset in first crown
+        {\pgfmathsetmacro{\offset}{\step/2+\xtraOffset}}  %offset in other crowns
+
+%The black "bits" (sectors) around the circular crowns
+    \foreach \aa in {1,...,\nsectors}
+    {
+        \draw[line width=0,fill,rotate=2*\aa*\step+\offset] (0:\Rint) -- (0:\Rext) arc (0:\step:\Rext) -- (\step:\Rint ) arc (\step:0:\Rint); %draw each black "bit"
+    }
+}
+
+%% Below follow additional complementary illustrative elements.
+%% May be omitted if only the rotary encoder is needed.
+
+%The delimiting circles 
+\foreach \nb in {-1,0,1,...,\Cbits}  %start in -1 to draw first inner circle as well
+{
+    \draw [gray,ultra thin](0,0) circle (\Ra+\nb*\Th);
+    %Comment previous line if you do not need to draw delimiting circles
+}
+
+%The delimiting radial lines
+\pgfmathsetmacro{\nblines}{2^(\Nbits}
+\pgfmathsetmacro{\OuterR}{\Ra+\Cbits*\Th}
+\pgfmathsetmacro{\ang}{360/\nblines}
+\foreach \aa in {1,...,\nblines}
+{
+       \draw [ultra thin,gray,rotate=\aa*\ang+\xtraOffset] (0,0) -- (0:\OuterR);
+       %Comment previous line if you do not need to draw radial lines
+}
+
+%Plot readings along the transitions to illustrate the advantages of Gray codes
+%With a diameter small enough, only one black/white transition occurs at once!
+%Diameter may need to be much smaller for many bits
+\pgfmathsetmacro{\Tline}{16}         %Set any number from 1 to \nblines
+%\foreach \Tline in {1,...,\nblines} %or uncomment this to draw all readings (many!!!)
+%\foreach \Tline in {1,2}            % ... or alternatively two draw a limited number of reading lines
+\foreach \nb in {0,1,...,\Cbits} 
+{
+    \draw [very thin,red,fill,rotate=(\Tline-1)*\ang+\xtraOffset] (\Ra-\Th/2+\nb*\Th,0) circle (\Th/8); %You may want to adapt the diameter of circle for better visualization
+}
+
+\path (0,0) -- ++(0,-\OuterR-0.5) node () {Gray code shaft encoder with \Nbits{} bits};
+\end{tikzpicture}
+
+\end{document}
