@@ -752,7 +752,7 @@ static void exec(char *cmdline) {/* Execute a command from the command line. */
     #endif
   } else if (strcmp(command, "joint") == 0) {                 //Joint ***
     int8_t joint = atoi(strsep(&cmdline, ","))-1;  
-    int8_t ticks = atoi(cmdline);
+    int16_t ticks = atoi(cmdline);
     setNextJoint(joint,ticks);
   } else if (strcmp(command, "diagnose") == 0) {              //Diagnose ***
     diagState = diag_Publishing;
