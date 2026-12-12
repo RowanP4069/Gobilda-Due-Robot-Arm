@@ -1,0 +1,12 @@
+# Decisions
+One dated line each. All entries are Rowan's call.
+
+- 2026-12-12 — Toolchain: Arduino IDE 2.3.11; Arduino SAM Boards core 1.6.12 (bundles arm-none-eabi-gcc 4.8.3-2014q1).
+- 2026-12-12 — Multi-machine workflow: one clone per machine, synced via GitHub.
+- 2026-12-12 — Master copy for the restart is the July 2024 working copy (V3), not the 2022 GitHub dev branch.
+- 2026-12-12 — Keep existing GitHub commits; rebuild 2022–2024 history on top with original dates; V1 kept as archive/v1-class-based.
+- 2026-12-12 — Single-branch workflow on main; dev branch merged into main.
+- 2026-12-12 — Main sketch name has no version suffix (RTP_Gobilda_Robot_Arm_Due_Controller); Git tracks versions.
+- 2026-12-12 — Layout: main sketch at root; tools/, experiments/, hardware/, archive/, docs/.
+- 2026-12-12 — Current-sensor shield code stays in its own repo (Arduino_Due_6-channel_Servo_Current_Sensor_Shield), not duplicated here.
+- 2026-12-12 — Repo docs are public: engineering content only.
