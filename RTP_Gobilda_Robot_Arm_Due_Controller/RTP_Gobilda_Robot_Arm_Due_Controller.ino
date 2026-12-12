@@ -1,18 +1,5 @@
 /* RTP_Gobilda_Robot_Arm_Due_Controller.ino
   by Rowan Patterson
-  V3 development and debugging work recommenced in July 2024 after break
-
-###TODO:   ****************************************************************************
- - migrate from MPU6050 to BNO085
- - code for base rotation sensor QTRX-HD-09A
- - current sensor 6x ACS712 integration 
- - ROS integration
- - investigate second USB port for increased ROS/Serial monitor capabilty?
- - integrate positional feedback from MPU/IMU
- - implement cartesian command
- - debug using arrays for pre-recorded poses and implement "goto" command
- - implement gripper control command [grip <value>] where values can be open, a number of mm, or close (currently joint 6,<ticks>)
-************************************************************************************
 
 	An Arduino Due sketch to control an RRRRR robot arm constructed from GoBilda
 	build system components. The servos are controlled by an Adafruit PCA9685 I2C PWM 
@@ -40,6 +27,11 @@
  	  You should have received a copy of the GNU Lesser General Public
  	  License along with this library; if not, write to the Free Software
  	  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+
+  SOFTWARE DEVELOPMENT NOTES
+    GitHub Repo: https://github.com/RowanP4069/Gobilda-Due-Robot-Arm
+    Bugs are tracked as GitHub Issues
+    New development ideas are tracked in docs/PARKED.md
 
   HARDWARE NOTES
     The sketch requires calibration for the specific PCA9685 in use. (Note OSC_FREQ changes between devices)
@@ -127,7 +119,6 @@
   #define SERVO_FREQ 50 // PWM Pulse frequency in Hz 
   #define SET_FREQ_WAIT 10 // Wait time for setPWMFreq function to complete
   #define ROTATION_SPEED_DEGREES 60 // Number of degrees of travel for servoRotationSpeed calculations from the servo datasheet information
-  //###TODO Should step size be a variable which can be adjusted from CMD line?
   #define STEP_SIZE 1 // Number of ticks per servo movement step
   #define BUF_LENGTH 128  // Buffer for the incoming command. 
   #define NUM_JOINTS 6 // Number of servo joints in the robot arm 
@@ -240,7 +231,6 @@ void setupROS() { // Setup for Robot Operating System (ROS) IO
   #ifdef RTP_TRACE_DEBUG
     Serial.println("setupROS()");
   #endif    
-  //###TODO Can ROS IO be set up on second USB port so that serial IO can be done in parallel?
 }
 
 void setupSerialMonitor() { // Setup for Serial IO
@@ -273,7 +263,6 @@ void setupMPU6050() { // Setup wrist motion sensor
   #ifdef RTP_TRACE_DEBUG
     Serial.println("setupMPU6050()");
   #endif
-  //###TODO seperate out serial IO from future ROSIO
   mpu_status_ok = mpu.begin(MPU6050_I2CADDR_DEFAULT, &Wire1);
   if (!mpu_status_ok) {
     Serial.print("WARNING: MPU6050 I2C Device NOT FOUND at Address: (Wire1 0x");
@@ -292,7 +281,6 @@ void setupQTRA() { // Setup base absolute rotation encoder
   #endif
   qtr.setTypeAnalog();
   qtr.setSensorPins((const uint8_t[]){A0, A1, A2, A3, A4, A5, A6, A7}, QTRA_SENSOR_COUNT);
-  //###ToDo - 9track array has two control pins, different to example. Does it matter? Assume all tracks are on all the time
 }
 
 void setupPCA9685 () { // Setup I2C PWM servo controller sub-board
@@ -315,7 +303,6 @@ void setupPCA9685 () { // Setup I2C PWM servo controller sub-board
       Serial.print (PCA9685_ADDRESS, HEX);
       Serial.println (")");
     }
-  // ###TODO Wire.setClock(400000) //Increase Wire bus to fast 400khz I2C mode
 }
 
 void setupRobotArm() { // Setup robot arm data structure and strike initial pose
@@ -360,7 +347,6 @@ void calcJointStepWait() { // Calculate how fast each joint moves
       time to travel one PWM tick is deltaTime/delta
       time to travel STEP_Size is deltaTime/delta*STEP_SIZE
   */
-  //###TODO - these are based on no-load datasheet figures. Need a fudge factor to allow for load?
   #ifdef RTP_TRACE_DEBUG
     Serial.println("calcJointStepWait()");
   #endif
@@ -438,7 +424,6 @@ void printPose(char label[12], int16_t pose[6]) { // Print a pose's joint angles
     Serial.println("printPose()");
   #endif
   #ifdef ROS_IO
-    //###TODO output pose via ROS message
   #else
     //Serial.print("  ");
     Serial.print(label);
@@ -595,7 +580,6 @@ void publishDiagnostics() { // Print out useful KPI and diagnostics
       #ifdef RTP_DIAG_DEBUG
         Serial.print("DIAG time ");
         Serial.println(currentTime);
-        //###ToDo: the four printPose calls below generate a compiler warning: deprecated conversion from string constant to 'char*'
         printPose("DIAG queued nextPose      ",nextPose);
         printPose("DIAG moving to targetPose ",targetPose);
         printPose("DIAG via nextStepPose     ",nextStepPose);
@@ -608,7 +592,6 @@ void publishDiagnostics() { // Print out useful KPI and diagnostics
         Serial.println("");
         Serial.print("DIAG armState     ");
         Serial.println(armState);
-        //###TODO Publish interval might be too slow for useful MPU data. Averaging?
         printMPU();
         printQTRA();
         Serial.println(" ");
@@ -688,8 +671,6 @@ void checkInput() { //Check for command line input
   #ifdef RTP_TRACE_DEBUG
     Serial.println("checkInput()");
   #endif
-  //###TODO manage input from serial monitor and ROS
-  //###TODO seperate ROS from Serial input
   /* Process incoming commands. */
   while (Serial.available()) {
     static char buffer[BUF_LENGTH];
@@ -715,7 +696,6 @@ void checkInput() { //Check for command line input
 }
 
 static void exec(char *cmdline) {/* Execute a command from the command line. */
-  //###TODO New comands for: poseDegrees; jointDegrees
   #ifdef RTP_TRACE_DEBUG
     Serial.println("exec()");
   #endif

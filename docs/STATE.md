@@ -5,16 +5,14 @@
 - Toolchain and library versions: see DECISIONS.md.
 - Physical arm not yet inspected since the pause: shield, wiring and servo supply unconfirmed.
 
-## Known issues in V3 (fix before any powered motion)
-1. **Start-up bug (hardware risk):** setStartPose() doesn't initialise nextStepPose, so the first
-   pose/joint command steps every joint up from tick 0. This drives the HS-788HB shoulder below its 0.6 ms minimum.
-2. `joint` command: `ticks` is int8_t and overflows above 127, so no valid position can be set.
-3. setNextJoint(): no bounds check on the joint index.
-4. incrementStep(): the negative-direction test overshoots the target when STEP_SIZE > 1 (latent at STEP_SIZE 1).
-5. Startup moves all joints to centre at full speed (blocking). Stay clear of the arm at power-on.
+## Known issues
+Tracked as GitHub issues (label `hardware-risk` = fix before any powered motion).
+- Fix before powered motion: #1 start-up nextStepPose, #2 joint ticks int8_t, #3 joint index bounds, #5 start-up full-speed move.
+- Latent: #4 incrementStep overshoot (STEP_SIZE > 1).
+- Minor: #6 printPose() const char* warning.
 
 ## Next actions
-1. Fix issues 1–3, and add a min/max clamp in setJoint() as a backstop.
+1. Fix #1–#3 (clamp in setJoint() is part of #1).
 2. Inspect the arm hardware and servo supply before powering it.
 3. Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
 
@@ -31,6 +29,6 @@
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: history rebuilt, repo restructured, docs added; both machines set up; libraries upgraded to current.
-- Decided: see DECISIONS.md, 2026-12-12 entries.
-- Next: bug fixes 1–3 (start-up nextStepPose first).
+- Changed: known bugs moved to GitHub issues #1–#6; sketch TODO tags removed (bugs → issues, ideas → PARKED.md).
+- Decided: bugs tracked as GitHub issues, ideas in PARKED.md (DECISIONS.md).
+- Next: fix #1–#3 (#1 first).
