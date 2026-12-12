@@ -1,8 +1,8 @@
 # State
 
 ## Current state
-- Controller V3 (July 2024) restored to the repo, unchanged. Compiles against the pinned libraries (42,828 bytes, 8% of flash).
-- Toolchain: see DECISIONS.md. Install with arduino-cli: `lib install --no-deps "<name>@<version>"` for each pinned library.
+- Controller V3 (July 2024) restored to the repo, unchanged. Compiles against current libraries (43,028 bytes, 8% of flash) on both development machines.
+- Toolchain and library versions: see DECISIONS.md.
 - Physical arm not yet inspected since the pause: shield, wiring and servo supply unconfirmed.
 
 ## Known issues in V3 (fix before any powered motion)
@@ -14,10 +14,9 @@
 5. Startup moves all joints to centre at full speed (blocking). Stay clear of the arm at power-on.
 
 ## Next actions
-1. Set up the second development machine (clone, IDE, core, pinned libraries) and confirm the same baseline compile.
-2. Fix issues 1–3, and add a min/max clamp in setJoint() as a backstop.
-3. Inspect the arm hardware and servo supply before powering it.
-4. Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
+1. Fix issues 1–3, and add a min/max clamp in setJoint() as a backstop.
+2. Inspect the arm hardware and servo supply before powering it.
+3. Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
 
 ## Open questions
 - Pin core and library versions with arduino-cli sketch.yaml profiles?
@@ -32,6 +31,6 @@
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: history rebuilt (V1 archive, V2 Jul 2024, V3), repo restructured, docs added, libraries installed.
-- Decided: see DECISIONS.md, 2026-12-12 entries (incl. pinned libraries).
-- Next: second machine setup, then bug fixes 1–3.
+- Changed: history rebuilt, repo restructured, docs added; both machines set up; libraries upgraded to current.
+- Decided: see DECISIONS.md, 2026-12-12 entries.
+- Next: bug fixes 1–3 (start-up nextStepPose first).

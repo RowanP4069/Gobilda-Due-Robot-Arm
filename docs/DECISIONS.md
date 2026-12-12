@@ -11,3 +11,4 @@ One dated line each. All entries are Rowan's call.
 - 2026-12-12 — Current-sensor shield code stays in its own repo (Arduino_Due_6-channel_Servo_Current_Sensor_Shield), not duplicated here.
 - 2026-12-12 — Repo docs are public: engineering content only.
 - 2026-12-12 — Libraries pinned to July 2024 versions for the baseline (Adafruit PWM Servo Driver 3.0.2, Adafruit MPU6050 2.2.6, Adafruit Unified Sensor 1.1.14, Adafruit BusIO 1.16.1, QTRSensors 4.0.0); upgrade one at a time later.
+- 2026-12-12 — Libraries upgraded one at a time from the pinned baseline, each compiling cleanly: Adafruit PWM Servo Driver 3.0.3, Adafruit MPU6050 2.2.9, Adafruit Unified Sensor 1.2.0, Adafruit BusIO 1.17.4, QTRSensors 4.0.0 (43,028 bytes). Supersedes the pinned-versions entry.
