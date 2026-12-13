@@ -122,6 +122,7 @@
   #define STEP_SIZE 1 // Number of ticks per servo movement step
   #define BUF_LENGTH 128  // Buffer for the incoming command. 
   #define NUM_JOINTS 6 // Number of servo joints in the robot arm 
+  #define PWM_MAX_TICKS 4095 // Highest tick value accepted by PCA9685 setPWM()
   #define NUM_RECORDED_POSES 1 // Number of poses (i.e., rows) in recordedPose array
   #define PCA9685_ADDRESS 0x40 // I2C of PCA9685
   #define QTRA_SENSOR_COUNT 8 // Number of tracks used in the QTRA refelctive sensor array to read the base rotation encoder wheel.
@@ -162,6 +163,7 @@
     joint5, 
     joint6
   };
+  static_assert(joint6 + 1 == NUM_JOINTS, "jointIndex and NUM_JOINTS disagree"); //Compile time check
   enum armStateType : bool { // States in the robot arm state machine
     arm_Idle,         //0
     arm_Moving        //1
@@ -706,6 +708,20 @@ static bool parseLong(const char *text, long lo, long hi, long &value) {
   return true;
 }
 
+static bool parseJoint(const char *text, jointIndex &joint) { // Joint number as typed (1-6) -> jointIndex; false if not a known joint
+  long number;
+  if (!parseLong(text, joint1 + 1, joint6 + 1, number)) return false;
+  joint = jointIndex(number - 1);                 // joint index equals joint number -1
+  return true;
+}
+
+static bool parseTicks(const char *text, int16_t &ticks) { // PWM ticks as typed (0-4095); false if missing or not a tick value
+  long value;
+  if (!parseLong(text, 0, PWM_MAX_TICKS, value)) return false;
+  ticks = value;
+  return true;
+}
+
 static void exec(char *cmdline) {/* Execute a command from the command line. */
   #ifdef RTP_TRACE_DEBUG
     Serial.println("exec()");
@@ -742,10 +758,13 @@ static void exec(char *cmdline) {/* Execute a command from the command line. */
       printPose("nextPose  ",nextPose);           
     #endif
   } else if (strcmp(command, "joint") == 0) {                 //Joint ***
-    int8_t joint = atoi(strsep(&cmdline, ",")) - 1;   // widened in the #3 follow-up
-    long ticks;
-    if (!parseLong(cmdline, 0, 4095, ticks)) { Serial.println("  ERROR: usage joint <1-6>,<ticks>"); return; }
-    setNextJoint(joint, ticks);
+    jointIndex joint;
+    int16_t ticks;
+    if (parseJoint(strsep(&cmdline, ","), joint) && parseTicks(cmdline, ticks)) {
+      setNextJoint(joint, ticks);
+    } else {
+      Serial.println("  ERROR: usage joint <1-6>,<ticks>");
+    }
   } else if (strcmp(command, "diagnose") == 0) {              //Diagnose ***
     diagState = diag_Publishing;
     publishDiagnostics();
@@ -766,7 +785,7 @@ void setNextJoint (int16_t joint, int16_t ticks) { // Update a single joint to t
   #ifdef RTP_TRACE_DEBUG
     Serial.println("setNextJoint()");
   #endif
-  if ((joint < 0) || (joint >= NUM_JOINTS)) {                    // Reject an index outside the joint arrays
+  if ((joint < joint1) || (joint > joint6)) {                    // Reject an index outside the joint arrays
     Serial.print("  ERROR: Unknown joint. Joint");
     Serial.print(joint+1);
     Serial.print(", ");
