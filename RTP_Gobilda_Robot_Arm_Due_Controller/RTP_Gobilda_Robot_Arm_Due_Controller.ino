@@ -766,6 +766,13 @@ void setNextJoint (int16_t joint, int16_t ticks) { // Update a single joint to t
   #ifdef RTP_TRACE_DEBUG
     Serial.println("setNextJoint()");
   #endif
+  if ((joint < 0) || (joint >= NUM_JOINTS)) {                    // Reject an index outside the joint arrays
+    Serial.print("  ERROR: Unknown joint. Joint");
+    Serial.print(joint+1);
+    Serial.print(", ");
+    Serial.println(ticks);
+    return;
+  }
   if ((ticks <= jointMax[joint]) && (ticks >=jointMin[joint])) {
     nextPose[joint] = ticks;
   } else {
