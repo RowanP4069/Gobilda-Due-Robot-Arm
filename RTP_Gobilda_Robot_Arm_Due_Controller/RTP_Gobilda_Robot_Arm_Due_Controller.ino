@@ -695,6 +695,17 @@ void checkInput() { //Check for command line input
   }
 }
 
+static bool parseLong(const char *text, long lo, long hi, long &value) { 
+  // Parse a whole decimal number within lo..hi into value; false if missing, malformed or out of range
+  if (text == NULL) return false;                 // field missing (no comma)
+  char *end;
+  long v = strtol(text, &end, 10);
+  if (end == text || *end != '\0') return false;  // empty or not a whole number
+  if (v < lo || v > hi) return false;             // out of range; overflow lands here too
+  value = v;
+  return true;
+}
+
 static void exec(char *cmdline) {/* Execute a command from the command line. */
   #ifdef RTP_TRACE_DEBUG
     Serial.println("exec()");
@@ -731,9 +742,10 @@ static void exec(char *cmdline) {/* Execute a command from the command line. */
       printPose("nextPose  ",nextPose);           
     #endif
   } else if (strcmp(command, "joint") == 0) {                 //Joint ***
-    int8_t joint = atoi(strsep(&cmdline, ","))-1;  
-    int16_t ticks = atoi(cmdline);
-    setNextJoint(joint,ticks);
+    int8_t joint = atoi(strsep(&cmdline, ",")) - 1;   // widened in the #3 follow-up
+    long ticks;
+    if (!parseLong(cmdline, 0, 4095, ticks)) { Serial.println("  ERROR: usage joint <1-6>,<ticks>"); return; }
+    setNextJoint(joint, ticks);
   } else if (strcmp(command, "diagnose") == 0) {              //Diagnose ***
     diagState = diag_Publishing;
     publishDiagnostics();

@@ -48,5 +48,17 @@ int main() {
            nextPose[c.joint], c.ticks);
     if (nextPose[c.joint] != c.ticks) failures++;
   }
+  // Out-of-range ticks must be refused, not wrapped into range (issue #2 follow-up).
+  const char *bad[] = {"joint 1,65836", "joint 1,4294967596", "joint 1,-65236", "joint 3"};
+  for (auto cmd : bad) {
+    for (int i = 0; i < NUM_JOINTS; i++) nextPose[i] = -1;
+    char buf[BUF_LENGTH];
+    snprintf(buf, sizeof buf, "%s", cmd);
+    exec(buf);
+    bool unchanged = true;
+    for (int i = 0; i < NUM_JOINTS; i++) if (nextPose[i] != -1) unchanged = false;
+    printf("%s -> %s\n", cmd, unchanged ? "refused" : "WROTE nextPose");
+    if (!unchanged) failures++;
+  }
   return failures == 0 ? 0 : 1;
 }

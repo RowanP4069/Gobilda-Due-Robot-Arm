@@ -14,3 +14,4 @@ One dated line each. All entries are Rowan's call.
 - 2026-12-12 — Libraries upgraded one at a time from the pinned baseline, each compiling cleanly: Adafruit PWM Servo Driver 3.0.3, Adafruit MPU6050 2.2.9, Adafruit Unified Sensor 1.2.0, Adafruit BusIO 1.17.4, QTRSensors 4.0.0 (43,028 bytes). Supersedes the pinned-versions entry.
 - 2026-12-12 — Bugs tracked as GitHub issues (bug text lives only in the issue; STATE.md references issue numbers). Ideas stay in PARKED.md.
 - 2026-12-12 — Versioning: SemVer, annotated vX.Y.Z tags; v2.0.0 and v3.0.0 tagged retrospectively; next is v3.0.1 for #1–#3.
+- 2026-12-13: Host tests: adopt the test/host harness (Arduino stubs, g++).
