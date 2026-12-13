@@ -14,3 +14,4 @@ Not active. Move to STATE.md "Next actions" when picked up (max 5 active).
 - Gripper: durable finger-sleeve material.
 - SWD debugging with a Black Magic Probe (firmware update, Due SWD cable, editor support: IDE 2 via local platform.local.txt with servertype bmp).
 - Rename experiment folders to consistent names (folder and .ino together).
+- Potential migration to Arduino GIGA R1 WiFi (same Mega/Due footprint, 3.3V logic). Pin map checked against current shields: no blockers. Before switching: confirm worst-case A8 voltage (A8 is analog-only on the GIGA; check its tolerance); confirm SDA1/SCL1 (Wire1) header position; set analogReadResolution(10) explicitly; re-scope the mux select lines; test-compile on the GIGA core.
