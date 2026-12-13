@@ -20,6 +20,7 @@ Tracked as GitHub issues (label `hardware-risk` = fix before any powered motion)
 - Pin core and library versions with arduino-cli sketch.yaml profiles?
 - Keep the PCA9685, or drive servo PWM directly from the Due?
 - Move Sample_0 (pre-PCB prototype) into the current-sensor shield repo?
+- Update the Black Magic Probe firmware to v2.1 (project moved to Codeberg; `swdp_scan` → `swd_scan`) before SWD debugging? Check `monitor version` first.
 
 ## Where things live
 - Main sketch: RTP_Gobilda_Robot_Arm_Due_Controller/

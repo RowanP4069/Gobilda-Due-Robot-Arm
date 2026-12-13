@@ -12,5 +12,5 @@ Not active. Move to STATE.md "Next actions" when picked up (max 5 active).
 - Make STEP_SIZE adjustable from the command line (requires #4 fixed first).
 - Drive servo PWM directly from the Due instead of the PCA9685.
 - Gripper: durable finger-sleeve material.
-- SWD debugging with a Black Magic Probe (firmware update, Due SWD cable, editor support).
+- SWD debugging with a Black Magic Probe (firmware update, Due SWD cable, editor support: IDE 2 via local platform.local.txt with servertype bmp).
 - Rename experiment folders to consistent names (folder and .ino together).
