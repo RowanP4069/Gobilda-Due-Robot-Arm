@@ -1,4 +1,7 @@
 #pragma once
+// Host-test stub for Adafruit_PWMServoDriver (PCA9685). Every call does nothing:
+// setPWM() records nothing, so tests check the sketch's own state (e.g. nextPose[])
+// rather than PWM output.
 #include "Arduino.h"
 #include "Wire.h"
 class Adafruit_PWMServoDriver {

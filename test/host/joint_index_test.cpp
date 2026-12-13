@@ -1,12 +1,25 @@
-// Host test for the joint index check in the serial `joint` command (issue #3).
-// It includes the real sketch with small Arduino stubs, so the real parser runs
-// on the build machine.
+// Host test for the joint number check in the serial `joint` command (issue #3).
+//
+// It builds the real sketch with g++ on a PC, using the stub headers in this
+// folder in place of the Arduino core and libraries, then feeds command lines
+// straight to exec() and checks what lands in nextPose[]. No board or servo
+// power is involved. See README.md for how to build and run it.
+
+// Stub headers from this folder (found first via -Itest/host). They provide
+// just enough of the Arduino core and libraries for the sketch to compile.
 #include "Arduino.h"
 #include "Wire.h"
 #include "Adafruit_PWMServoDriver.h"
 #include "Adafruit_MPU6050.h"
 #include "QTRSensors.h"
-// The Arduino IDE generates these prototypes; a plain C++ build needs them.
+
+// Function prototypes for the sketch.
+// The Arduino IDE generates these automatically before compiling an .ino;
+// plain g++ does not, so they are listed by hand. Each must match the sketch
+// exactly: if a function is added, removed or changes signature, update this
+// list (and the same list in the other test files) or the build fails.
+// Functions defined before their first use, such as parseLong(), parseJoint()
+// and parseTicks(), don't need an entry.
 void setupROS();
 void setupSerialMonitor();
 void setupArduinoDue();
@@ -31,12 +44,17 @@ void checkInput();
 static void exec(char *cmdline);
 void setNextJoint(int16_t joint, int16_t ticks);
 
+// Pull in the real sketch source, so the test exercises the code that runs on
+// the Due rather than a copy. setup() and loop() are compiled but never called;
+// main() below takes their place.
 #include "../../RTP_Gobilda_Robot_Arm_Due_Controller/RTP_Gobilda_Robot_Arm_Due_Controller.ino"
 
+// Mark every joint as "not set" (-1) so a test can tell whether exec() wrote one.
 static void resetNextPose() {
   for (int i = 0; i < NUM_JOINTS; i++) nextPose[i] = -1;
 }
 
+// True if no joint was written since the last resetNextPose().
 static bool nextPoseUnchanged() {
   for (int i = 0; i < NUM_JOINTS; i++) {
     if (nextPose[i] != -1) return false;
@@ -44,23 +62,31 @@ static bool nextPoseUnchanged() {
   return true;
 }
 
+// Run one command that should be refused.
+// Returns 0 if nextPose[] was left untouched (pass), 1 if anything was written (fail).
+// cmd must be writable: exec() splits it in place with strsep().
 static int run(char *cmd) {
   resetNextPose();
   exec(cmd);
   return nextPoseUnchanged() ? 0 : 1;
 }
 
+// Prints one line per case and PASS/FAIL at the end.
+// Returns 0 if every case passes, 1 otherwise, so scripts can check the result.
 int main() {
   int failures = 0;
 
-  // joint 0, joint 7 and joint x all reach setNextJoint() with an index outside
-  // 0..NUM_JOINTS-1. Each must be refused and must leave nextPose untouched.
+  // Joint numbers outside 1..6, and a non-number. parseJoint() rejects each
+  // one before setNextJoint() is reached; the range check inside setNextJoint()
+  // is a second line of defence. Each must be refused and leave nextPose untouched.
+  // The sketch prints its own "ERROR: usage ..." line for each.
   struct { const char *cmd; } bad[] = {
     {"joint 0,100"},
     {"joint 7,100"},
     {"joint x,100"},
   };
   for (auto &c : bad) {
+    // Writable copy of the command, since exec() modifies its argument.
     char buf[BUF_LENGTH];
     snprintf(buf, sizeof buf, "%s", c.cmd);
     std::cout << c.cmd << " -> ";
@@ -70,8 +96,9 @@ int main() {
     failures += r;
   }
 
-  // Control: a valid joint is still applied. 100 stays inside int8_t, which
-  // the command parser uses for ticks until issue #2 is fixed.
+  // Control: a valid joint is still applied, so the refusals above aren't
+  // just a parser that rejects everything. Joint 3 is array index 2.
+  // (Larger tick values are covered in joint_command_test.cpp.)
   {
     char buf[BUF_LENGTH];
     snprintf(buf, sizeof buf, "joint 3,100");

@@ -1,4 +1,6 @@
 #pragma once
+// Host-test stub for the Pololu QTRSensors library (base encoder array).
+// Configuration calls do nothing; reads return no data.
 #include "Arduino.h"
 class QTRSensors {
  public:

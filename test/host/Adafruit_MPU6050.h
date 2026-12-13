@@ -1,4 +1,6 @@
 #pragma once
+// Host-test stub for the Adafruit MPU6050 and Unified Sensor libraries.
+// begin() reports success; getEvent() returns no data.
 #include "Arduino.h"
 #define MPU6050_I2CADDR_DEFAULT 0x68
 struct sensors_event_t { float temperature; struct { float x, y, z; } acceleration, gyro; };

@@ -1,4 +1,10 @@
 #pragma once
+// Host-test stub for the Arduino core (not the real Arduino.h).
+// Supplies the types, constants and functions the sketch uses so it compiles
+// with g++ on a PC. Serial.print/println write to stdout so the sketch's own
+// messages appear in the test output; Serial input is always empty. Timing and
+// pin functions do nothing and analogRead() returns 0.
+// Add a name here only when the sketch starts using one and the build fails.
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
