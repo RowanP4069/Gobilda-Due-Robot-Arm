@@ -30,6 +30,6 @@ Tracked as GitHub issues (label `hardware-risk` = fix before any powered motion)
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: FreeCAD rebuild of the arm model added to PARKED.md; #2 and #3 marked fixed.
-- Decided: nothing new for DECISIONS.md; CAD rebuild and printed skin remain parked.
-- Next: fix #1, then inspect the arm hardware and servo supply.
+- Changed: next action 1 now covers #1 and #5, then the v3.0.1 tag. Docs only, no code changes.
+- Decided: v3.0.1 scope extended to include #5 (DECISIONS.md).
+- Next: fix #1 and #5, then inspect the arm hardware and servo supply.
