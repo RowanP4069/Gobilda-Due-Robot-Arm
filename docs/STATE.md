@@ -12,7 +12,7 @@ Tracked as GitHub issues (label `hardware-risk` = fix before any powered motion)
 - Minor: #6 printPose() const char* warning.
 
 ## Next actions
-1. Fix #1 (includes clamp in setJoint()).
+1. Fix #1 (includes clamp in setJoint()) and #5, then tag v3.0.1.
 2. Inspect the arm hardware and servo supply before powering it.
 3. Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
 
