@@ -7,12 +7,12 @@
 
 ## Known issues
 Tracked as GitHub issues (label `hardware-risk` = fix before any powered motion).
-- Fix before powered motion: #1 start-up nextStepPose, #2 joint ticks int8_t, #3 joint index bounds, #5 start-up full-speed move.
+- Fix before powered motion: #1 start-up nextStepPose, #5 start-up full-speed move.
 - Latent: #4 incrementStep overshoot (STEP_SIZE > 1).
 - Minor: #6 printPose() const char* warning.
 
 ## Next actions
-1. Fix #1–#3 (clamp in setJoint() is part of #1).
+1. Fix #1 (includes clamp in setJoint()).
 2. Inspect the arm hardware and servo supply before powering it.
 3. Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
 
@@ -30,6 +30,6 @@ Tracked as GitHub issues (label `hardware-risk` = fix before any powered motion)
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: known bugs moved to GitHub issues #1–#6; sketch TODO tags removed (bugs → issues, ideas → PARKED.md).
-- Decided: bugs tracked as GitHub issues, ideas in PARKED.md (DECISIONS.md).
-- Next: fix #1–#3 (#1 first).
+- Changed: FreeCAD rebuild of the arm model added to PARKED.md; #2 and #3 marked fixed.
+- Decided: nothing new for DECISIONS.md; CAD rebuild and printed skin remain parked.
+- Next: fix #1, then inspect the arm hardware and servo supply.
