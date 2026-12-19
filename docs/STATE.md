@@ -5,12 +5,6 @@
 - Toolchain and library versions: see DECISIONS.md.
 - Physical arm not yet inspected since the pause: shield, wiring and servo supply unconfirmed.
 
-## Known issues
-Tracked as GitHub issues (label `hardware-risk` = fix before any powered motion).
-- Fix before powered motion: #1 start-up nextStepPose, #5 start-up full-speed move.
-- Latent: #4 incrementStep overshoot (STEP_SIZE > 1).
-- Minor: #6 printPose() const char* warning.
-
 ## Next actions
 1. Fix #1 (includes clamp in setJoint()) and #5, then tag v3.0.1.
 2. Inspect the arm hardware and servo supply before powering it.
@@ -23,6 +17,7 @@ Tracked as GitHub issues (label `hardware-risk` = fix before any powered motion)
 - Update the Black Magic Probe firmware to v2.1 (project moved to Codeberg; `swdp_scan` → `swd_scan`) before SWD debugging? Check `monitor version` first.
 
 ## Where things live
+- Bugs and fixes: GitHub issues. Label `hardware-risk` = fix before any powered motion.
 - Main sketch: RTP_Gobilda_Robot_Arm_Due_Controller/
 - PCA9685 calibration and test sketches: tools/pca9685/
 - IMU and reflectance-array tests: experiments/

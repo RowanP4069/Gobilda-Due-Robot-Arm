@@ -16,3 +16,4 @@ One dated line each. All entries are Rowan's call.
 - 2026-12-12 — Versioning: SemVer, annotated vX.Y.Z tags; v2.0.0 and v3.0.0 tagged retrospectively; next is v3.0.1 for #1–#3.
 - 2026-12-13: Host tests: adopt the test/host harness (Arduino stubs, g++).
 - 2026-12-16 — v3.0.1 scope extended to include #5 (start-up full-speed move); amends the 2026-12-12 versioning entry.
+- 2026-12-19 — STATE.md no longer lists known issues; GitHub issues are the only record. Issues that must be fixed before any powered motion carry the `hardware-risk` label. Amends the 2026-12-12 bugs entry.
