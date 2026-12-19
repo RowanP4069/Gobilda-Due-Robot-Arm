@@ -568,20 +568,10 @@ void incrementStep(int16_t joint) { //Set the next step to move the joint anothe
   #ifdef RTP_TRACE_DEBUG
     Serial.println("incrementStep()");
   #endif
-  int16_t remaining = targetPose [joint] - nextStepPose[joint];
-  if (remaining > 0) { // Joint travelling positively (clockwise).
-    if (remaining > STEP_SIZE) {
-      nextStepPose[joint] += STEP_SIZE;
-    } else {
-      nextStepPose[joint] += remaining;
-    }
-  } else { // Joint travelling negatively (anti-clockwise)
-    if (remaining < STEP_SIZE) {
-      nextStepPose[joint] -= STEP_SIZE;
-    } else {
-      nextStepPose[joint] -= remaining;
-    }
-  }
+  int16_t step = targetPose [joint] - nextStepPose[joint]; // Calculate remaining step distance
+  if (step >  STEP_SIZE) step =  STEP_SIZE; // Clamp to +/- STEP_SIZE maximum
+  if (step < -STEP_SIZE) step = -STEP_SIZE;
+  nextStepPose[joint] += step;
 }
 
 void publishDiagnostics() { // Print out useful KPI and diagnostics
@@ -788,7 +778,7 @@ static void exec(char *cmdline) {/* Execute a command from the command line. */
     //int x = atoi(strsep(&cmdline, ","));
     //int y = atoi(strsep(&cmdline, ","));
     //int z = atoi(cmdline);
-    Serial.print("  WARNING: cartesion command not yet implemented.");
+    Serial.print("  WARNING: cartesian command not yet implemented.");
   } else if (strcmp(command, "echo") == 0) {                  //Echo ***
     do_echo = atoi(cmdline);
   } else {
