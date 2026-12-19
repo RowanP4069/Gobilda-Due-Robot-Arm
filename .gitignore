@@ -13,3 +13,5 @@ build/
 *.synctex(busy)
 *.fls
 *.fdb_latexmk
+# Vendor CAD files (large; redistribution terms unchecked)
+cad/vendor/
