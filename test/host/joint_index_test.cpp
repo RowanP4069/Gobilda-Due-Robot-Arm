@@ -31,7 +31,7 @@ void checkConfigSymmetry();
 void calcJointStepWait();
 void setStartPose();
 void setJoint(int8_t joint, int16_t pulseEnd);
-void printPose(char label[12], int16_t pose[6]);
+void printPose(const char *label, const int16_t pose[6]);
 void degreesToTicks(int16_t poseDeg[6], int16_t pose[6]);
 void ticksToDegrees(int16_t pose[6], int16_t poseDeg[6]);
 void updateArmState();

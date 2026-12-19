@@ -119,7 +119,9 @@
   #define SERVO_FREQ 50 // PWM Pulse frequency in Hz 
   #define SET_FREQ_WAIT 10 // Wait time for setPWMFreq function to complete
   #define ROTATION_SPEED_DEGREES 60 // Number of degrees of travel for servoRotationSpeed calculations from the servo datasheet information
-  #define STEP_SIZE 1 // Number of ticks per servo movement step
+  #ifndef STEP_SIZE // Host tests may define a different value before including the sketch
+    #define STEP_SIZE 1 // Number of ticks per servo movement step
+  #endif
   #define BUF_LENGTH 128  // Buffer for the incoming command. 
   #define NUM_JOINTS 6 // Number of servo joints in the robot arm 
   #define PWM_MAX_TICKS 4095 // Highest tick value accepted by PCA9685 setPWM()
