@@ -15,3 +15,5 @@ build/
 *.fdb_latexmk
 # Vendor CAD files (large; redistribution terms unchecked)
 cad/vendor/
+# FreeCAD backup files
+*.FCBak
