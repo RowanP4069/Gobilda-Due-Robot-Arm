@@ -110,7 +110,7 @@
   #endif 
 
 //Compiler constants
-  //#define RTP_DEBUG true //General debug output to serial monitor. Comment out to turn off.
+  #define RTP_DEBUG true //General debug output to serial monitor. Comment out to turn off.
   #define RTP_INIT_DEBUG true //Initial setup debug output to serial monitor. Comment out to turn off.
   #define RTP_DIAG_DEBUG true //Sets publishDiagnostics() routine to print pose detail periodically. Comment out to turn off.
   //#define RTP_TRACE_DEBUG true //Function trace debug mode printing each function named on entry. Comment out to turn off.
@@ -437,7 +437,7 @@ void setJoint(int8_t joint, int16_t pulseEnd) { //Output the PWM signal for the 
   pwm.setPWM(pwmPort[joint],0,safePulseEnd);
 }
 
-void printPose(char label[12], int16_t pose[6]) { // Print a pose's joint angles (in ticks)
+void printPose(const char *label, const int16_t pose[6]) { // Print a pose's joint angles (in ticks)
   #ifdef RTP_TRACE_DEBUG
     Serial.println("printPose()");
   #endif
@@ -726,7 +726,7 @@ static bool parseLong(const char *text, long lo, long hi, long &value) {
 
 static bool parseJoint(const char *text, jointIndex &joint) { // Joint number as typed (1-6) -> jointIndex; false if not a known joint
   long number;
-  if (!parseLong(text, joint1 + 1, joint6 + 1, number)) return false;
+  if (!parseLong(text, joint1 + 1, NUM_JOINTS, number)) return false;
   joint = jointIndex(number - 1);                 // joint index equals joint number -1
   return true;
 }
@@ -785,9 +785,9 @@ static void exec(char *cmdline) {/* Execute a command from the command line. */
     diagState = diag_Publishing;
     publishDiagnostics();
   } else if (strcmp(command, "cartesian") == 0) {             //Cartesian ***
-    int x = atoi(strsep(&cmdline, ","));
-    int y = atoi(strsep(&cmdline, ","));
-    int z = atoi(cmdline);
+    //int x = atoi(strsep(&cmdline, ","));
+    //int y = atoi(strsep(&cmdline, ","));
+    //int z = atoi(cmdline);
     Serial.print("  WARNING: cartesion command not yet implemented.");
   } else if (strcmp(command, "echo") == 0) {                  //Echo ***
     do_echo = atoi(cmdline);
