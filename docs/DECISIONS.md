@@ -19,3 +19,4 @@ One dated line each. All entries are Rowan's call.
 - 2026-12-19 — STATE.md no longer lists known issues; GitHub issues are the only record. Issues that must be fixed before any powered motion carry the `hardware-risk` label. Amends the 2026-12-12 bugs entry.
 - 2026-12-19 — CAD: assemblies link to locally converted goBILDA part files in cad/vendor/ (not committed); no licence found permitting redistribution of goBILDA STEP files.
 - 2026-12-19 — CAD frames: each link's origin on its parent joint axis. Arm frame (REP 103): X front (side the shoulder servo label faces), Y left, Z up, with the arm upright and base rotation at zero.
+- 2026-12-20 — CAD: commit PNG renders of each link (several views) in cad/renders/; goBILDA source and converted part files stay uncommitted pending goBILDA's reply. Amends the 2026-12-19 CAD entry.

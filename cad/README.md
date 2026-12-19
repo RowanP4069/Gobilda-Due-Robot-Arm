@@ -1,0 +1,45 @@
+# CAD
+
+FreeCAD model of the arm as built, with the scripts that build it.
+
+## What is in the repo
+
+| Path | Contents |
+|---|---|
+| `link4-wrist.FCStd` | Link 4 (wrist rotation) assembly. Holds part placements and links to the goBILDA part files; no part geometry. |
+| `parts-list.csv` | goBILDA parts per link: part number, description, quantities, STEP file name, goBILDA listed mass and product page. |
+| `tools/step_to_fcstd.py` | Converts goBILDA STEP files to one FreeCAD document per part. |
+| `tools/build_link4.py` | Builds `link4-wrist.FCStd` from the converted parts, using measured dimensions. |
+| `tools/report_parts.py` | Reports solids, volume and bounding box of converted parts. |
+| `tools/bores.py` | Lists cylindrical faces (bores, shafts) of converted parts, for placing parts. |
+
+## What is not in the repo
+
+goBILDA's STEP files, and the part files converted from them, are not committed (see `docs/DECISIONS.md`). They go in `cad/vendor/`, which git ignores. Until you have rebuilt them, the assemblies open with missing links.
+
+## Rebuilding the parts
+
+Needs FreeCAD; the scripts run headless with `freecad.cmd` (`freecadcmd` on some Linux installs).
+
+1. Download the STEP file for each part in `parts-list.csv` from its goBILDA product page (`gobilda_url` column). Keep goBILDA's file names; the converter matches on the part number at the start of the name.
+2. Put the STEP files in `cad/vendor/step/`.
+3. Convert them, from the repo root:
+
+   ```
+   freecad.cmd cad/tools/step_to_fcstd.py -- cad/vendor/step cad/vendor/gobilda-fcstd <part_number> [...]
+   ```
+
+   Each part prints its solid count, validity, volume and bounding box; `ERROR` means zero or several STEP files matched that part number.
+4. Open `cad/link4-wrist.FCStd` in FreeCAD. The links resolve to `cad/vendor/gobilda-fcstd/`.
+
+To rebuild an assembly from its script instead (this overwrites the committed file):
+
+```
+freecad.cmd cad/tools/build_link4.py -- cad
+```
+
+## Conventions
+
+- Units: mm.
+- Each link's origin is on its parent joint axis.
+- Arm frame (REP 103): X front (the side the shoulder servo label faces), Y left, Z up, with the arm upright and base rotation at zero.
