@@ -6,9 +6,10 @@
 - Physical arm not yet inspected since the pause: shield, wiring and servo supply unconfirmed.
 
 ## Next actions
-1. Fix #1 (includes clamp in setJoint()) and #5, then tag v3.0.1.
+1. Fix #5, then tag v3.0.1.
 2. Inspect the arm hardware and servo supply before powering it.
 3. Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
+4. CAD: model the remaining links in FreeCAD as built (Link 4 done), measuring the arm; then link masses and centres of mass for the URDF.
 
 ## Open questions
 - Pin core and library versions with arduino-cli sketch.yaml profiles?
@@ -22,9 +23,10 @@
 - PCA9685 calibration and test sketches: tools/pca9685/
 - IMU and reflectance-array tests: experiments/
 - Gray-code base encoder disc design: hardware/gray-encoder/
+- CAD model, parts list and build scripts: cad/ (goBILDA parts converted locally into cad/vendor/, not committed)
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: next action 1 now covers #1 and #5, then the v3.0.1 tag. Docs only, no code changes.
-- Decided: v3.0.1 scope extended to include #5 (DECISIONS.md).
-- Next: fix #1 and #5, then inspect the arm hardware and servo supply.
+- Changed: added cad/ — parts-list.csv (iteration 1 lists, STEP names, goBILDA weights) and a scripted, measured Link 4 model.
+- Decided: link goBILDA parts rather than commit them; frame X front, Y left, Z up (DECISIONS.md).
+- Next: fix #5; model the next link from the arm.
