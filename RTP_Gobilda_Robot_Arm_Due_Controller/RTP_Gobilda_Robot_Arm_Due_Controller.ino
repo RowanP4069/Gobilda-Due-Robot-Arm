@@ -378,9 +378,11 @@ void setStartPose() { // Set start pose and initialise pose variables
     Serial.println("setStartPose()");
   #endif
   for (int8_t i = joint1; i <= joint6; i++) { // for each joint
-    targetPose[i] = jointCentre[i];           //Initialise pose tracking arrays
-    nextPose[i] = targetPose[i];              // Set next pose the same as target pose i.e., no next pose queued.
-    setJoint(i,targetPose[i]);                // Tell the joint to move to the new position
+    targetPose[i] = jointCentre[i];           // Select the starting pose.
+    nextPose[i] = targetPose[i];              // Initialise. Set next pose the same as target pose i.e., no next pose queued.
+    nextStepPose[i] = targetPose[i];          // Initialise. Matches the start pose: joint stays idle until commanded, and stepping starts from start pose
+    prevPose[i] = targetPose[i];              // Initialise. No earlier pose known; avoids diagnostics reporting 0
+    setJoint(i,targetPose[i]);                // Tell the joint to move to the start position
     #ifdef RTP_INIT_DEBUG
          Serial.print("INIT Setting start pose for joint ");
          Serial.print(i);
@@ -418,7 +420,21 @@ void setJoint(int8_t joint, int16_t pulseEnd) { //Output the PWM signal for the 
     Serial.println(")");
     */
   #endif
-  pwm.setPWM(pwmPort[joint],0,pulseEnd);
+  if ((joint < joint1) || (joint > NUM_JOINTS-1)) { // Check joint index bounds
+    Serial.println("WARNING: setJoint() index bounds");
+    return;   // index outside the joint arrays
+  }
+  int16_t safePulseEnd = pulseEnd;
+  if (safePulseEnd < jointMin[joint]) { // Clamp PWM less than minimum allowed for joint
+    safePulseEnd = jointMin[joint];
+  }
+  if (safePulseEnd > jointMax[joint]) { // Clamp PWM more than maximum allowed for joint
+    safePulseEnd = jointMax[joint];
+  }
+  if (safePulseEnd != pulseEnd){ // Warning if either clamp triggered.
+    Serial.println("WARNING: setJoint() clamped");
+  }
+  pwm.setPWM(pwmPort[joint],0,safePulseEnd);
 }
 
 void printPose(char label[12], int16_t pose[6]) { // Print a pose's joint angles (in ticks)
