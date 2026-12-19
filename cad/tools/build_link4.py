@@ -38,7 +38,7 @@ parts = [
  ('servo',       '2000-0025-0002', ((0,1,0),(-1,0,0),(0,0,1)), (-9.9,0,0), (0,0,servo_off)),
  ('pillow_block','1603-0032-0010', ((1,0,0),(0,0,1),(0,-1,0)), (-41,18.7,6.9), (0,0,CH_TOP)),
  ('servo_shaft', '1911-0025-1036', ((1,0,0),(0,0,-1),(0,1,0)), (0,-1.5,0), (0,0,SHAFT_TOP)),  # spline end down on servo
- ('clamp_hub',   '1301-0016-0010', ((1,0,0),(0,0,1),(0,-1,0)), (-28,-4.44,21), (0,0,CLAMP_HUB_TOP)),
+ ('clamp_hub',   '1301-0016-0010', ((1,0,0),(0,0,1),(0,-1,0)), (-28,-4.44,24), (0,0,CLAMP_HUB_TOP)),  # local point is the 10 mm bore axis
  ('pitch_hub',   '1312-0016-1006', ((0,0,-1),(0,1,0),(1,0,0)), (-23.5,-17.2,24.6), (0,0,0)),
  ('bearing_front','1611-0514-0006', RZm90, (0,4.4,0), (GAP/2+PLATE_T,0,0)),
  ('bearing_back', '1611-0514-0006', RZp90, (0,4.4,0), (-(GAP/2+PLATE_T),0,0)),
@@ -47,6 +47,7 @@ doc = FreeCAD.newDocument('link4_wrist')
 doc.saveAs(os.path.join(cad, 'link4-wrist.FCStd'))
 part = doc.addObject('App::Part', 'Link4')
 part.Label = 'Link 4 (wrist rotation)'
+part.Visibility = True  # freecadcmd has no GUI; set explicitly so the model shows when opened
 srcs = {}
 for name, pn, cols, loc, wld in parts:
     if pn not in srcs:
@@ -56,6 +57,7 @@ for name, pn, cols, loc, wld in parts:
     lk.LinkedObject = src
     lk.Placement = place(cols, loc, wld)
     part.addObject(lk)
+    lk.Visibility = True
     shp = src.Shape.copy(); shp.Placement = lk.Placement
     msh = MeshPart.meshFromShape(Shape=shp, LinearDeflection=0.3, AngularDeflection=0.5)
     msh.write(os.path.join(rdir, name + '.stl'))
@@ -63,4 +65,23 @@ for name, pn, cols, loc, wld in parts:
     print(f'{name:14s} x[{bb.XMin:6.1f},{bb.XMax:6.1f}] y[{bb.YMin:6.1f},{bb.YMax:6.1f}] z[{bb.ZMin:6.1f},{bb.ZMax:6.1f}]')
 doc.recompute()
 doc.save()
+
+# freecadcmd writes no GuiDocument.xml, and the GUI then opens every object hidden.
+# Add a minimal one: the Part and its links visible, origin axes and planes hidden.
+import zipfile, shutil
+fn = doc.FileName
+vps = ''.join(
+    f'<ViewProvider name="{o.Name}" expanded="{1 if o.Name == part.Name else 0}"><Properties Count="1">'
+    f'<Property name="Visibility" type="App::PropertyBool"><Bool value="{"true" if (o.Name == part.Name or o.TypeId == "App::Link") else "false"}"/></Property>'
+    f'</Properties></ViewProvider>' for o in doc.Objects)
+gui = (f'<?xml version="1.0" encoding="utf-8"?>\n<Document SchemaVersion="1">'
+       f'<ViewProviderData Count="{len(doc.Objects)}">{vps}</ViewProviderData>'
+       f'<Camera settings=""/></Document>\n')
+tmp = fn + '.tmp'
+with zipfile.ZipFile(fn) as zin, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
+    for item in zin.infolist():
+        if item.filename != 'GuiDocument.xml':
+            zout.writestr(item, zin.read(item.filename))
+    zout.writestr('GuiDocument.xml', gui)
+shutil.move(tmp, fn)
 print('saved')
