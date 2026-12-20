@@ -12,6 +12,7 @@ FreeCAD model of the arm as built, with the scripts that build it.
 | `tools/build_link4.py` | Builds `link4-wrist.FCStd` from the converted parts, using measured dimensions. |
 | `tools/report_parts.py` | Reports solids, volume and bounding box of converted parts. |
 | `tools/bores.py` | Lists cylindrical faces (bores, shafts) of converted parts, for placing parts. |
+| `tools/render_views.py` | Saves front, left, top and iso PNG views of the open assembly to `renders/<assembly>/`. Run inside the FreeCAD GUI. |
 
 ## What is not in the repo
 

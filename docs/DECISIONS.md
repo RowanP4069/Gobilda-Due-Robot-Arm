@@ -20,3 +20,4 @@ One dated line each. All entries are Rowan's call.
 - 2026-12-19 — CAD: assemblies link to locally converted goBILDA part files in cad/vendor/ (not committed); no licence found permitting redistribution of goBILDA STEP files.
 - 2026-12-19 — CAD frames: each link's origin on its parent joint axis. Arm frame (REP 103): X front (side the shoulder servo label faces), Y left, Z up, with the arm upright and base rotation at zero.
 - 2026-12-20 — CAD: commit PNG renders of each link (several views) in cad/renders/; goBILDA source and converted part files stay uncommitted pending goBILDA's reply. Amends the 2026-12-19 CAD entry.
+- 2026-12-20 — CAD dimensions: where goBILDA parts are bolted through their own holes, positions come from published goBILDA geometry and the holes used; measurements identify the holes and check the result (to ~1 mm). Measured values are used for continuous adjustments (clamps on shafts, slots, angles), non-goBILDA and modified parts.

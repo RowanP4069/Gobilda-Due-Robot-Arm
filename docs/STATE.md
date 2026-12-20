@@ -27,6 +27,6 @@
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: added cad/ — parts-list.csv (iteration 1 lists, STEP names, goBILDA weights) and a scripted, measured Link 4 model.
-- Decided: link goBILDA parts rather than commit them; frame X front, Y left, Z up (DECISIONS.md).
-- Next: fix #5; model the next link from the arm.
+- Changed: Link 4 model completed (second pillow block, 5 mm standoffs, 6 mm spacers); dimensions snapped to goBILDA geometry; renders in cad/renders/link4-wrist/ from render_views.py.
+- Decided: CAD positions come from published goBILDA geometry; measurements check them (DECISIONS.md).
+- Next: fix #5; model the next link.
