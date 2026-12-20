@@ -45,9 +45,7 @@ parts = [
  ('clamp_hub',   '1301-0016-0010', ((1,0,0),(0,0,1),(0,-1,0)), (-28,-4.44,24), (0,0,CLAMP_HUB_TOP)),  # local point is the 10 mm bore axis
  ('pitch_hub',   '1312-0016-1006', FreeCAD.Placement(V(HUB_SHIFT,0,0), FreeCAD.Rotation(V(1,0,0), HUB_TURN))
                  .multiply(place(((0,0,-1),(0,1,0),(1,0,0)), (-23.5,-17.2,24.6), (0,0,0)))),
- ('bearing_front','1611-0514-0006', RZm90, (0,4.4,0), (GAP/2+PLATE_T,0,0)),
- ('bearing_back', '1611-0514-0006', RZp90, (0,4.4,0), (-(GAP/2+PLATE_T),0,0)),
-]
+]  # wrist pitch bearings are in Link 3's side plates (build_link3.py)
 doc = FreeCAD.newDocument('link4_wrist')
 doc.saveAs(os.path.join(cad, 'link4-wrist.FCStd'))
 part = doc.addObject('App::Part', 'Link4')

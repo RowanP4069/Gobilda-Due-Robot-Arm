@@ -9,7 +9,7 @@
 1. Fix #5, then tag v3.0.1.
 2. Inspect the arm hardware and servo supply before powering it.
 3. Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
-4. CAD: model the remaining links in FreeCAD as built (Link 4 done), measuring the arm; then link masses and centres of mass for the URDF.
+4. CAD: model the remaining links in FreeCAD as built (Links 3 and 4 done), measuring the arm; then link masses and centres of mass for the URDF.
 
 ## Open questions
 - Pin core and library versions with arduino-cli sketch.yaml profiles?
@@ -27,6 +27,6 @@
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: Link 4 model completed (second pillow block, 5 mm standoffs, 6 mm spacers); dimensions snapped to goBILDA geometry; renders in cad/renders/link4-wrist/ from render_views.py.
-- Decided: CAD positions come from published goBILDA geometry; measurements check them (DECISIONS.md).
-- Next: fix #5; model the next link.
+- Changed: Link 3 modelled (elbow to wrist pitch), with renders; wrist pitch bearings moved from Link 4 to Link 3; parts list updated.
+- Decided: CAD link boundaries per joint (DECISIONS.md).
+- Next: fix #5; model Link 2 (differs from Link 3 since the shoulder servo change).
