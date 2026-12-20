@@ -22,11 +22,11 @@ goBILDA's STEP files, and the part files converted from them, are not committed 
 Needs FreeCAD; the scripts run headless with `freecad.cmd` (`freecadcmd` on some Linux installs).
 
 1. Download the STEP file for each part in `parts-list.csv` from its goBILDA product page (`gobilda_url` column). Keep goBILDA's file names; the converter matches on the part number at the start of the name.
-2. Put the STEP files in `cad/vendor/step/`.
+2. Put the STEP files in `cad/vendor/gobilda/`.
 3. Convert them, from the repo root:
 
    ```
-   freecad.cmd cad/tools/step_to_fcstd.py -- cad/vendor/step cad/vendor/gobilda-fcstd <part_number> [...]
+   freecad.cmd cad/tools/step_to_fcstd.py -- cad/vendor/gobilda cad/vendor/gobilda-fcstd <part_number> [...]
    ```
 
    Each part prints its solid count, validity, volume and bounding box; `ERROR` means zero or several STEP files matched that part number.
