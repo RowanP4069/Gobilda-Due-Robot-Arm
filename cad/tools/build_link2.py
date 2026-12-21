@@ -17,7 +17,7 @@ ELBOW_Z = 96.0      # 1123 1x5 end holes, 4 x 24 mm (measured ~98.7)
 GAP = 50.0          # plate inner faces: cross-brace spacers 7 + 43 (measured 49.6)
 PL_T = 2.5          # 1123 thickness (STEP)
 CLAMP_T = 8.0       # 1302 clamp faces (STEP; measured 7.8)
-SHIM_T, SHIMS = 1.0, 2          # 1500-0010-0032 plastic shims between gear and front clamp (likely; fills the axial play)
+SHIM_T, SHIMS = 1.0, 2          # 1500-0010-0032 plastic shims, in the housing recess behind the back clamp (assumed; hidden)
 SHIM_ID, SHIM_OD = 32.0, 34.0   # goBILDA listing
 TUBE_OD, TUBE_ID = 32.0, 27.0   # 4100-2732-0100, cut to fit between the plates (length assumed = GAP)
 ROD_D, ROD_L = 4.0, 70.0        # M4 threaded rod (measured length)
@@ -33,7 +33,7 @@ CPL_SOCKET = (-1.48, 1.42)  # 4001 local y of the spline socket (STEP)
 CHAMFER = 5.0       # 45 deg trim on the elbow-end corners of both 1123s (as Link 3; photo)
 SERVO_STANDOFF_HOLES = [(y, z) for y in (-16, 16) for z in (ELBOW_Z - 16, ELBOW_Z + 16)]  # as Link 3's wrist servo
 # 3206 gearbox STEP solids (indices checked against volumes below)
-GB = {'gear': (18, 14, 15, 16, 17), 'clamp': (11, 12), 'spacer': (13,), 'housing_plate': (8,)}
+GB = {'gear': (18, 14, 15, 16, 17), 'clamp': (11, 12), 'spacer': (13,), 'bearing': (8,)}   # 8, 9: output bearings
 
 x_in = GAP / 2                       # plate inner faces at +-x_in
 x_out = x_in + PL_T
@@ -82,9 +82,10 @@ save_mod(TRIM, '1123-0048-0144 Pattern Plate (1x5), elbow-end corners trimmed 5 
 
 # 2) Output-side pieces of the 3206 gearbox STEP (gear with its 4 screws, kit clamp = 1302-0032-0032,
 #    kit spacer = 1506-0032-0004). The housing, servo, pinion and stock hub-shaft are not used here.
-gb = FreeCAD.openDocument(os.path.join(vend, '3206-0002-0009.FCStd')).Objects[0].Shape.Solids
+gb_all = FreeCAD.openDocument(os.path.join(vend, '3206-0002-0009.FCStd')).Objects[0].Shape
+gb = gb_all.Solids
 vols = {k: round(sum(gb[i].Volume for i in idx) / 1000, 2) for k, idx in GB.items()}
-print('3206 piece volumes cm3:', vols, '(expect gear 15.67, clamp 5.61, spacer 0.84, housing_plate 1.9)')
+print('3206 piece volumes cm3:', vols, '(expect gear 15.67, clamp 5.61, spacer 0.84, bearing 1.9)')
 for k, label in (('gear', 'gear (hub-mount, 32 mm bore) with 4 screws'), ('clamp', 'clamping hub (= 1302-0032-0032)'),
                  ('spacer', 'spacer (= 1506-0032-0004)')):
     save_mod('3206-0002-0009-' + k, '3206-0002-0009 ' + label + ', from the gearbox STEP',
@@ -93,15 +94,19 @@ gear_bore = [f.Surface for f in gb[GB['gear'][0]].Faces if isinstance(f.Surface,
 AX, AZ = gear_bore.Center.x, gear_bore.Center.z      # output axis in STEP coords (along STEP y)
 def yfaces(i):
     return sorted({round(f.CenterOfMass.y, 3) for f in gb[i].Faces if isinstance(f.Surface, Part.Plane) and abs(abs(f.Surface.Axis.y) - 1) < 1e-6})
-u_housing = yfaces(GB['housing_plate'][0])[0]          # housing face on the non-gear side
+# The housing (1803-0043-0002) is in the STEP as a closed shell, not a solid. Its back face stands 3.3 mm
+# proud of the back bearing; the back clamp sits flush on it (photo).
+housing = max(gb_all.Shells, key=lambda s: len(s.Faces))
+u_housing = min(f.CenterOfMass.y for f in housing.Faces
+                if isinstance(f.Surface, Part.Plane) and abs(f.Surface.Axis.y) > 0.999 and f.Area > 100)
 u_clamp = (yfaces(GB['clamp'][0])[0], yfaces(GB['clamp'][0])[-1])
 u_web = yfaces(GB['gear'][0])[1]                       # gear web face towards the clamp (rim is 3 mm proud of it)
 u_spacer = yfaces(GB['spacer'][0])[0]
-u_hface = yfaces(GB['housing_plate'][0] + 1)[-1]       # housing face on the gear side (solid 9)
+u_brg = yfaces(GB['bearing'][0] + 1)[-1]               # front bearing outer face, which the gear spacer rides on (solid 9)
 def gb_place(u_at, x_at):
     """Placement of a 3206 piece: STEP y = u_at goes to X = x_at, output axis onto the link X axis."""
     return place(RGB, (AX, u_at, AZ), (x_at, 0, 0))
-x_web = x_in - CLAMP_T - SHIMS * SHIM_T                # front clamp bolted to the front plate; shims under it
+x_web = x_in - CLAMP_T                                 # front clamp bolted to the front plate, gear bolted to the clamp
 pl_gear = gb_place(u_web, x_web)
 
 parts = [
@@ -174,9 +179,11 @@ print('front clamp threaded holes to plate holes:', sorted(round(nearest(p, h_pl
 ret = x_holes('1504-0032-0020', pl_of['retainer'], 1.6, 1.7)   # tapped M4 holes
 print('retainer tapped holes to back plate holes:', [round(nearest(p, h_plate['back']), 2) for p in ret])
 x_spacer_in = x_web - (u_web - u_spacer)                 # gear spacer face towards the housing
-x_housing = -x_in + CLAMP_T + (u_hface - u_housing)     # housing gear-side face, back clamp against the housing
+x_hback = -x_in + CLAMP_T                               # housing back face, flush with the back clamp
+x_brg = x_hback + (u_brg - u_housing)                   # front bearing outer face
 print(f'shoulder: gear web {x_web:.2f}, gear rim to front plate {x_in - (x_web + 3.0):.2f}, '
-      f'gear spacer to housing {x_spacer_in - x_housing:.2f} (axial play)')
+      f'gear spacer to front bearing {x_spacer_in - x_brg:.2f} (negative = overlap: the stack is 50.6 mm in the 50 mm gap), '
+      f'housing back face at x {x_hback:.2f}')
 print(f'elbow: servo plate {x_sp_in}/{x_sp_out}, spline tip {spline_tip:.2f}, coupler bore face {x_cpl:.2f} '
       f'(front bearing body ends at {x_in + BRG_FLANGE[0]:.2f}; gap {x_cpl - (x_in + BRG_FLANGE[0]):.2f}). '
       f'build_link3.py uses ELBOW_CPL_FACE = {x_cpl:.2f}, ELBOW_COLLAR_FACE = {x_in - (BRG_FLANGE[1] - BRG_FLANGE[0]):.2f}')
@@ -206,7 +213,7 @@ ring = lambda od, idia, x0, l: Part.makeCylinder(od/2, l, V(x0, 0, 0), V(1,0,0))
 feature('tube', f'4100-2732-0100 tube, cut to {GAP:g} mm (length assumed)', ring(TUBE_OD, TUBE_ID, -x_in, GAP))
 for i in range(SHIMS):
     feature(f'shim_{i}', f'1500-0010-0032 shim ({SHIM_T} x {SHIM_ID:g} ID x {SHIM_OD:g} OD)',
-            ring(SHIM_OD, SHIM_ID, x_web + i * SHIM_T, SHIM_T))
+            ring(SHIM_OD, SHIM_ID, x_hback + i * SHIM_T, SHIM_T))
 for i, y in enumerate((-ROD_Y, ROD_Y)):
     feature(f'brace_rod_{i}', f'M4 threaded rod, {ROD_L:g} mm', Part.makeCylinder(ROD_D/2, ROD_L, V(-ROD_L/2, y, ROD_Z), V(1,0,0)))
     for side, x0 in (('front', x_out), ('back', -x_out - NUT_T)):
