@@ -11,6 +11,7 @@ FreeCAD model of the arm as built, with the scripts that build it.
 | `link2-shoulder-elbow.FCStd` | Link 2 (shoulder to elbow) assembly, built the same way. |
 | `link3-elbow-wrist.FCStd` | Link 3 (elbow to wrist pitch) assembly, built the same way. |
 | `link4-wrist.FCStd` | Link 4 (wrist rotation) assembly. Holds part placements and links to the goBILDA part files; no part geometry. |
+| `gripper.FCStd` | Gripper assembly, built the same way, as three sub-assemblies: body, driven finger and idle finger. Also holds the foam finger sleeves (approximate outline). |
 | `parts-list.csv` | goBILDA parts per link: part number, description, quantities, STEP file name, goBILDA listed mass and product page. |
 | `tools/step_to_fcstd.py` | Converts goBILDA STEP files to one FreeCAD document per part. |
 | `tools/build_base.py` | Builds `base.FCStd`; also makes the shortened servo shaft it needs in `cad/vendor/modified/`. |
@@ -18,6 +19,7 @@ FreeCAD model of the arm as built, with the scripts that build it.
 | `tools/build_link2.py` | Builds `link2-shoulder-elbow.FCStd`; also makes the modified parts it needs in `cad/vendor/modified/` (trimmed 1x5 plates, and the gear, clamp and spacer taken from the 3206 gearbox STEP). |
 | `tools/build_link3.py` | Builds `link3-elbow-wrist.FCStd`; also makes the locally modified parts it needs (trimmed 1123 plates) in `cad/vendor/modified/`. |
 | `tools/build_link4.py` | Builds `link4-wrist.FCStd` from the converted parts, using measured dimensions. |
+| `tools/build_gripper.py` | Builds `gripper.FCStd`; also makes the servo pattern plate without its hardware in `cad/vendor/modified/`. |
 | `tools/report_parts.py` | Reports solids, volume and bounding box of converted parts. |
 | `tools/bores.py` | Lists cylindrical faces (bores, shafts) of converted parts, for placing parts. |
 | `tools/render_views.py` | Saves front, left, top and iso PNG views of the open assembly to `renders/<assembly>/`. Run inside the FreeCAD GUI. |
@@ -49,10 +51,12 @@ freecad.cmd cad/tools/build_link1.py -- cad
 freecad.cmd cad/tools/build_link2.py -- cad
 freecad.cmd cad/tools/build_link3.py -- cad
 freecad.cmd cad/tools/build_link4.py -- cad
+freecad.cmd cad/tools/build_gripper.py -- cad
 ```
 
 ## Conventions
 
 - Units: mm.
-- Each link's origin is on its parent joint axis. Link 1's is at the underside of its channel. The base's is on the base rotation axis at the underside of the steel plate; Link 1's origin is 107 mm above it.
+- Each link's origin is on its parent joint axis. Link 1's is at the underside of its channel. The base's is on the base rotation axis at the underside of the steel plate; Link 1's origin is 107 mm above it. The gripper's is on the wrist rotation axis at the underside of its angle bracket, 112.5 mm above Link 4's origin.
+- Gripper: X front is the gear side and Y left the servo side; wrist rotation zero is not registered, so this is a modelling choice. Each finger's sub-assembly has its origin on its own pivot axis. The fingers are drawn parallel, which the gear teeth only allow with both leaning 1.5 degrees towards the servo side.
 - Arm frame (REP 103): X front (the side the shoulder servo label faces), Y left, Z up, with the arm upright and base rotation at zero. Base zero is not calibrated yet; the base model takes X square to the steel plate.

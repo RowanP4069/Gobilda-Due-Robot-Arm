@@ -14,8 +14,7 @@ CH_WALL = 2.5      # 1120 channel wall thickness (STEP)
 CH_ROW2 = CH_TOP - 16.0  # second row of channel wall holes, 16 mm below top surface (goBILDA grid)
 FRAME_TOP = CH_ROW2 + 3.3  # servo frame bolted through row 2; its side holes are mid-thickness (6.7 mm)
 SERVO_EAR_TOP = -8.7   # servo local z of mounting-ear top face (STEP; ears sit under the frame)
-CLAMP_HUB_TOP = CH_TOP + 16.5  # clamping hub top face (measured from channel top)
-SHAFT_TOP = CH_TOP + 28.0      # 1911 servo shaft top end (measured from channel top)
+GRIPPER_Z = CH_TOP + 16.5      # gripper origin: clamping hub flange / bracket underside (measured from channel top)
 PROTRUDE_LEFT = 16  # servo frame past channel left side (measured, about)
 STANDOFF_HOLES = [(y, z) for y in (-16, 16) for z in (56, 64)]  # plate holes with 5 mm standoffs (photo, as built)
 HUB_TURN = 45      # pitch hub turned about X: its 16 mm square holes on the plate's on-axis holes (as built)
@@ -47,14 +46,14 @@ parts = [
  ('servo',       '2000-0025-0002', ((0,1,0),(-1,0,0),(0,0,1)), (-9.9,0,0), (0,0,servo_off)),
  ('pillow_upper','1603-0032-0010', ((1,0,0),(0,0,1),(0,-1,0)), (-41,18.7,6.9), (0,0,CH_TOP)),
  ('pillow_lower','1603-0032-0010', ((1,0,0),(0,0,-1),(0,1,0)), (-41,18.7,6.9), (0,0,CH_TOP-CH_WALL)),  # upper one turned over, under the web
- ('servo_shaft', '1911-0025-1036', ((1,0,0),(0,0,-1),(0,1,0)), (0,-1.5,0), (0,0,SHAFT_TOP)),  # spline end down on servo
- ('clamp_hub',   '1301-0016-0010', ((1,0,0),(0,0,1),(0,-1,0)), (-28,-4.44,24), (0,0,CLAMP_HUB_TOP)),  # local point is the 10 mm bore axis
  ('pitch_hub',   '1312-0016-1006', FreeCAD.Placement(V(HUB_SHIFT,0,0), FreeCAD.Rotation(V(1,0,0), HUB_TURN))
                  .multiply(place(((0,0,-1),(0,1,0),(1,0,0)), (-23.5,-17.2,24.6), (0,0,0)))),
  ('pitch_shaft', '2101-0006-0060', FreeCAD.Placement(V(), FreeCAD.Rotation(V(1,0,0), SHAFT_TURN))
                  .multiply(place(RZp90, (0,0,0), (WRIST_SHAFT_FRONT, 0, 0)))),
  ('pitch_coupler', '4001-0025-0006', RZm90, (CPL_AXIS[0], CPL_FACE, CPL_AXIS[1]), (WRIST_CPL_FACE, 0, 0)),
-]  # wrist pitch bearings are in Link 3's side plates; the wrist servo is Link 3's (build_link3.py)
+]  # wrist pitch bearings are in Link 3's side plates; the wrist servo is Link 3's (build_link3.py).
+   # The wrist rotation shaft (1911) and clamping hub (1301) are in the gripper (build_gripper.py)
+print(f'gripper origin at Z {GRIPPER_Z:.1f}')
 doc = FreeCAD.newDocument('link4_wrist')
 doc.saveAs(os.path.join(cad, 'link4-wrist.FCStd'))
 part = doc.addObject('App::Part', 'Link4')
