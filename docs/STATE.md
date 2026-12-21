@@ -9,7 +9,7 @@
 1. Fix #5, then tag v3.0.1.
 2. Inspect the arm hardware and servo supply before powering it.
 3. Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
-4. CAD: base, Links 1–4 and gripper modelled as built. Next: link masses and centres of mass for the URDF.
+4. CAD: base, Links 1–4 and gripper modelled as built, and assembled in `cad/arm.FCStd` with adjustable joint angles (no limits yet). Next: link masses and centres of mass for the URDF.
 
 ## Open questions
 - Pin core and library versions with arduino-cli sketch.yaml profiles?
