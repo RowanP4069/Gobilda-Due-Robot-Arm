@@ -1,8 +1,9 @@
 # Build Link 3 (elbow to wrist pitch) as links to converted goBILDA part documents.
 # Frame: origin on the elbow axis; X front (along the pitch axes), Y left, Z up the link.
 # Wrist pitch axis at (0, 0, WRIST_Z). The wrist servo is at the back (-X).
-# Boundaries: Link 3's wrist servo, coupler, D-shaft and the bearings in its side plates belong
-# to Link 3; the elbow D-shaft belongs to Link 2 (it goes with the servo that turns it).
+# Boundaries (DECISIONS.md): parts fixed to an actuator output go with the child link. So Link 3 has
+# the elbow D-shaft, coupler and collar (on Link 2's elbow servo) and its own wrist servo and the
+# bearings in its side plates, but not the wrist D-shaft or coupler (Link 4, build_link4.py).
 # Usage: freecad.cmd build_link3.py -- <cad_dir>
 import sys, os, FreeCAD, Part
 from FreeCAD import Vector as V
@@ -27,7 +28,13 @@ CPL_GAP = 1.0       # air gap, coupler bore end to back bearing flange (measured
 SHIM_T = 0.9        # shim at each end of the cross spacer: (44.8 - 43) / 2 (measured 44.8)
 SHIM_OD, SHIM_ID = 8.0, 4.3  # assumed
 CHAMFER = 5.0       # 45 deg trim on the top corners of both 1123s (measured, about)
-SHAFT_TURN = 90    # D-flat on the Link 4 hub's D-bore (least overlap with the hub)
+SHAFT_TURN = 90    # D-flat on the hub's D-bore (least overlap with the hub)
+# Elbow output parts, placed from Link 2's geometry (build_link2.py prints these values)
+ELBOW_CPL_FACE = 29.70     # coupler 6 mm bore end face, fully on the elbow servo spline
+ELBOW_COLLAR_FACE = 24.0   # Link 2 front bearing flange, inner side; the collar holds the bearing in
+CPL_BORE = 11.0            # 4001 6 mm bore depth (STEP local y 3.02..14.02); the shaft is fully in it
+COLLAR_AXIS = (-59.26, 24.70)  # 2920 local (x, z) of its axis (STEP); faces at local y 5.43 and 13.93
+COLLAR_FACE = 5.43
 HUB_TURN, HUB_SHIFT = 45, 0.88  # as Link 4: hub square holes on the 1108's on-axis holes; centred
 STANDOFF_HOLES = [(y, z) for y in (-16, 16) for z in (40, 64)]   # 1108 to 1123 (photos)
 SERVO_STANDOFF_HOLES = [(y, z) for y in (-16, 16) for z in (88, 120)]  # 1123 to 1801 slots (goBILDA geometry)
@@ -39,7 +46,7 @@ x_in = x_1108 + STANDOFF                  # 1123 inner faces
 x_out = x_in + PL_1123                    # 1123 outer faces
 x_sp_in = -(x_out + SERVO_STANDOFF)       # servo plate inner face (back)
 x_sp_out = x_sp_in - SERVO_PLATE_T        # servo plate outer face; servo ears sit on it
-x_cpl = -(x_out + (BRG_FLANGE[1] - BRG_FLANGE[0]) + CPL_GAP)  # coupler bore end face, CPL_GAP from the back bearing flange
+x_cpl = -(x_out + (BRG_FLANGE[1] - BRG_FLANGE[0]) + CPL_GAP)  # wrist coupler (Link 4) bore end face, CPL_GAP from the back bearing flange
 
 def place(cols, local, world):
     m = FreeCAD.Matrix(cols[0][0], cols[1][0], cols[2][0], 0,
@@ -87,9 +94,10 @@ parts = [
  ('bearing_back',    '1611-0514-0006', RZp90, (0, BRG_FLANGE[0], 0), (-x_out, 0, WRIST_Z)),  # flange outside
  ('retainer',        '1504-0032-0020', place(RZm90, (0,1,0), (x_in, 0, WRIST_Z))
                      .multiply(FreeCAD.Placement(V(), FreeCAD.Rotation(V(0,1,0), 45)))),     # 16 mm counterbore (local y 0..1) over the flange
- ('wrist_shaft',     '2101-0006-0060', FreeCAD.Placement(V(), FreeCAD.Rotation(V(1,0,0), SHAFT_TURN), V(0,0,WRIST_Z))
-                     .multiply(place(RZp90, (0,0,0), (x_in + BRG_FLANGE[0], 0, WRIST_Z)))),  # front end flush with bearing (photo)
- ('coupler',         '4001-0025-0006', RZm90, (CPL_AXIS[0], CPL_FACE, CPL_AXIS[1]), (x_cpl, 0, WRIST_Z)),
+ ('elbow_shaft',     '2101-0006-0070', FreeCAD.Placement(V(), FreeCAD.Rotation(V(1,0,0), SHAFT_TURN))
+                     .multiply(place(RZp90, (0,0,0), (ELBOW_CPL_FACE + CPL_BORE, 0, 0)))),  # front end at the bore bottom
+ ('elbow_coupler',   '4001-0025-0006', RZp90, (CPL_AXIS[0], CPL_FACE, CPL_AXIS[1]), (ELBOW_CPL_FACE, 0, 0)),
+ ('elbow_collar',    '2920-0001-0006', RZp90, (COLLAR_AXIS[0], COLLAR_FACE, COLLAR_AXIS[1]), (ELBOW_COLLAR_FACE, 0, 0)),
  ('servo_plate',     '1801-0040-0001', R1801, (0,0,0), (x_sp_out, 0, servo_cx)),
  ('servo',           '2000-0025-0002', RSERVO, (-9.85, 0, SERVO_EAR_TOP), (x_sp_out, 0, WRIST_Z)),
 ]
@@ -153,7 +161,8 @@ ret = x_holes('1504-0032-0020', pl_of['retainer'], 1.6, 1.7)   # tapped M4 holes
 print('retainer tapped holes to 1123 front holes:', [round(nearest(p, h1123['front']), 2) for p in ret])
 spline_top = x_sp_out + (5.7 - SERVO_EAR_TOP)          # servo spline end (STEP z 5.7)
 socket_open = x_cpl - (CPL_FACE - CPL_SOCKET[0])        # coupler spline-end face
-print(f'spline engagement in coupler {spline_top - socket_open:.2f} mm of {CPL_SOCKET[1] - CPL_SOCKET[0]:.2f} socket depth')
+print(f'wrist spline engagement in Link 4 coupler {spline_top - socket_open:.2f} mm of {CPL_SOCKET[1] - CPL_SOCKET[0]:.2f} socket depth')
+print(f'elbow shaft back end {ELBOW_CPL_FACE + CPL_BORE - 70:.2f} (Link 2 back plate outer face -27.5, back bearing body end -29.0)')
 print(f'faces x: hub {x_hub} 1108 out {x_1108} 1123 in {x_in} out {x_out}  servo plate {x_sp_in}/{x_sp_out}  coupler face {x_cpl}')
 
 for name, pn, *spec in parts + extra:

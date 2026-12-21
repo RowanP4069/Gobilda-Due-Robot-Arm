@@ -6,10 +6,12 @@ FreeCAD model of the arm as built, with the scripts that build it.
 
 | Path | Contents |
 |---|---|
+| `link2-shoulder-elbow.FCStd` | Link 2 (shoulder to elbow) assembly, built the same way. |
 | `link3-elbow-wrist.FCStd` | Link 3 (elbow to wrist pitch) assembly, built the same way. |
 | `link4-wrist.FCStd` | Link 4 (wrist rotation) assembly. Holds part placements and links to the goBILDA part files; no part geometry. |
 | `parts-list.csv` | goBILDA parts per link: part number, description, quantities, STEP file name, goBILDA listed mass and product page. |
 | `tools/step_to_fcstd.py` | Converts goBILDA STEP files to one FreeCAD document per part. |
+| `tools/build_link2.py` | Builds `link2-shoulder-elbow.FCStd`; also makes the modified parts it needs in `cad/vendor/modified/` (trimmed 1x5 plates, and the gear, clamp and spacer taken from the 3206 gearbox STEP). |
 | `tools/build_link3.py` | Builds `link3-elbow-wrist.FCStd`; also makes the locally modified parts it needs (trimmed 1123 plates) in `cad/vendor/modified/`. |
 | `tools/build_link4.py` | Builds `link4-wrist.FCStd` from the converted parts, using measured dimensions. |
 | `tools/report_parts.py` | Reports solids, volume and bounding box of converted parts. |
@@ -38,6 +40,7 @@ Needs FreeCAD; the scripts run headless with `freecad.cmd` (`freecadcmd` on some
 To rebuild an assembly from its script instead (this overwrites the committed file):
 
 ```
+freecad.cmd cad/tools/build_link2.py -- cad
 freecad.cmd cad/tools/build_link3.py -- cad
 freecad.cmd cad/tools/build_link4.py -- cad
 ```

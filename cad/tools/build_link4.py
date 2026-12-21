@@ -20,6 +20,12 @@ PROTRUDE_LEFT = 16  # servo frame past channel left side (measured, about)
 STANDOFF_HOLES = [(y, z) for y in (-16, 16) for z in (56, 64)]  # plate holes with 5 mm standoffs (photo, as built)
 HUB_TURN = 45      # pitch hub turned about X: its 16 mm square holes on the plate's on-axis holes (as built)
 HUB_SHIFT = 0.88   # centres the hub end faces (STEP: x -8.88 and +7.12 before shift) between the plates
+# Wrist pitch output parts (on Link 3's wrist servo), placed from Link 3's geometry (build_link3.py)
+WRIST_SHAFT_FRONT = 26.4   # D-shaft front end, flush with Link 3's front bearing (x_in + 4)
+WRIST_CPL_FACE = -26.9     # coupler 6 mm bore end face (build_link3.py x_cpl)
+SHAFT_TURN = 90            # D-flat on the pitch hub's D-bore (least overlap with the hub)
+CPL_FACE = 14.02           # 4001 local y of the 6 mm bore end face (STEP)
+CPL_AXIS = (-51.86, 22.04) # 4001 local (x, z) of its axis (STEP)
 
 def place(cols, local, world):
     m = FreeCAD.Matrix(cols[0][0], cols[1][0], cols[2][0], 0,
@@ -45,7 +51,10 @@ parts = [
  ('clamp_hub',   '1301-0016-0010', ((1,0,0),(0,0,1),(0,-1,0)), (-28,-4.44,24), (0,0,CLAMP_HUB_TOP)),  # local point is the 10 mm bore axis
  ('pitch_hub',   '1312-0016-1006', FreeCAD.Placement(V(HUB_SHIFT,0,0), FreeCAD.Rotation(V(1,0,0), HUB_TURN))
                  .multiply(place(((0,0,-1),(0,1,0),(1,0,0)), (-23.5,-17.2,24.6), (0,0,0)))),
-]  # wrist pitch bearings are in Link 3's side plates (build_link3.py)
+ ('pitch_shaft', '2101-0006-0060', FreeCAD.Placement(V(), FreeCAD.Rotation(V(1,0,0), SHAFT_TURN))
+                 .multiply(place(RZp90, (0,0,0), (WRIST_SHAFT_FRONT, 0, 0)))),
+ ('pitch_coupler', '4001-0025-0006', RZm90, (CPL_AXIS[0], CPL_FACE, CPL_AXIS[1]), (WRIST_CPL_FACE, 0, 0)),
+]  # wrist pitch bearings are in Link 3's side plates; the wrist servo is Link 3's (build_link3.py)
 doc = FreeCAD.newDocument('link4_wrist')
 doc.saveAs(os.path.join(cad, 'link4-wrist.FCStd'))
 part = doc.addObject('App::Part', 'Link4')
