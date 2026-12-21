@@ -13,7 +13,7 @@ vend = os.path.join(cad, 'vendor', 'gobilda-fcstd')
 mods = os.path.join(cad, 'vendor', 'modified')            # local modified copies of goBILDA parts
 
 # Dimensions (mm): goBILDA geometry unless marked measured
-ELBOW_Z = 96.0      # 1123 1x5 end holes, 4 x 24 mm (measured ~98.7)
+ELBOW_Z = 96.0      # 1123 1x5 end holes, 4 x 24 mm (measured ~94.6)
 GAP = 50.0          # plate inner faces: cross-brace spacers 7 + 43 (measured 49.6)
 PL_T = 2.5          # 1123 thickness (STEP)
 CLAMP_T = 8.0       # 1302 clamp faces (STEP; measured 7.8)

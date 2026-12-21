@@ -27,7 +27,7 @@
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: gripper modelled as three sub-assemblies (body, driven finger, idle finger); wrist shaft and clamping hub moved to it from Link 4; parts list, renders and CAD README updated.
-- Checked: wrist hub seats on the pillow block bearing (channel top to bracket 14.7 mm measured, model 15.0); base hub orientation confirmed.
-- Found: finger gears mesh half a tooth off, so parallel fingers both lean 1.5° to the servo side; allow for it in the URDF and finger calibration.
+- Changed: whole-arm assembly (`cad/arm.FCStd`) with adjustable joint angles; forward kinematics and DH parameters in `docs/kinematics.md`.
+- Checked: equations match the CAD model within 0.01 mm at 204 poses; not yet checked against the real arm.
+- Decided: shoulder to elbow stays at the published 96 mm (measured about 94.6).
 - Next: fix #5; link masses and centres of mass.

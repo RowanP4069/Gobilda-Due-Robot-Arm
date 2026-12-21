@@ -73,7 +73,8 @@ Where the frames go:
 ## Checks and limits
 
 - The matrix product, the DH table and the position equations each match the CAD model within 0.01 mm at 204 poses (four listed above, 200 random). The two matrix forms also match its orientation.
-- Two hand measurements differ from the model: shoulder to elbow, about 98.7 against 96; shoulder height above the baseplate, about 164.6 against 163.
+- Shoulder to elbow is set by the outer hole centres of the 1x5 side plates, so the published 96 mm (4 x 24) is used. It measures about 94.6.
+- Shoulder height above the baseplate measures about 164.6 against 163 in the model; to be rechecked.
 - No joint limits or collisions are considered.
 - Five joints cannot give every position and orientation. The base angle fixes the vertical plane that the gripper can point in.
 - The elbow is singular when the arm is straight, which includes the zero pose.
