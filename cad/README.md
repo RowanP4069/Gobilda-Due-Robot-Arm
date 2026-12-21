@@ -57,6 +57,6 @@ freecad.cmd cad/tools/build_gripper.py -- cad
 ## Conventions
 
 - Units: mm.
-- Each link's origin is on its parent joint axis. Link 1's is at the underside of its channel. The base's is on the base rotation axis at the underside of the steel plate; Link 1's origin is 107 mm above it. The gripper's is on the wrist rotation axis at the underside of its angle bracket, 112.5 mm above Link 4's origin.
+- Each link's origin is on its parent joint axis. Link 1's is at the underside of its channel. The base's is on the base rotation axis at the underside of the steel plate; Link 1's origin is 107 mm above it. The gripper's is on the wrist rotation axis at the underside of its angle bracket, 111 mm above Link 4's origin.
 - Gripper: X front is the gear side and Y left the servo side; wrist rotation zero is not registered, so this is a modelling choice. Each finger's sub-assembly has its origin on its own pivot axis. The fingers are drawn parallel, which the gear teeth only allow with both leaning 1.5 degrees towards the servo side.
 - Arm frame (REP 103): X front (the side the shoulder servo label faces), Y left, Z up, with the arm upright and base rotation at zero. Base zero is not calibrated yet; the base model takes X square to the steel plate.

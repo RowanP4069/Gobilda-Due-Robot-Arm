@@ -9,7 +9,7 @@
 1. Fix #5, then tag v3.0.1.
 2. Inspect the arm hardware and servo supply before powering it.
 3. Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
-4. CAD: model the remaining links in FreeCAD as built (base and Links 1–4 done; gripper next), measuring the arm; then link masses and centres of mass for the URDF.
+4. CAD: base, Links 1–4 and gripper modelled as built. Next: link masses and centres of mass for the URDF.
 
 ## Open questions
 - Pin core and library versions with arduino-cli sketch.yaml profiles?
@@ -27,6 +27,7 @@
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: base modelled (steel plate, standoffs, baseplate, hub, shortened servo shaft, thrust bearing), with renders; parts list and CAD README updated.
-- Checked: baseplate to shoulder axis re-measured at about 163.7 mm (model 163.0); base servo position in Link 1 confirmed by photo.
-- Next: fix #5; model the gripper; recalibrate base zero (PARKED.md).
+- Changed: gripper modelled as three sub-assemblies (body, driven finger, idle finger); wrist shaft and clamping hub moved to it from Link 4; parts list, renders and CAD README updated.
+- Checked: wrist hub seats on the pillow block bearing (channel top to bracket 14.7 mm measured, model 15.0); base hub orientation confirmed.
+- Found: finger gears mesh half a tooth off, so parallel fingers both lean 1.5° to the servo side; allow for it in the URDF and finger calibration.
+- Next: fix #5; link masses and centres of mass.

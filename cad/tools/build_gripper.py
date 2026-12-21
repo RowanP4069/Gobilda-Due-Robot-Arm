@@ -1,6 +1,6 @@
 # Build the gripper as links to converted goBILDA part documents, plus the foam finger sleeves.
-# Frame: origin on the wrist rotation axis, at the 1202 bracket's underside (= the 1301 hub's upper flange face);
-# X front (the gear side), Y left (the servo side), Z up towards the fingertips. Link 4 frame: Z = 112.5 (build_link4.py).
+# Frame: origin on the wrist rotation axis, at the 1202 bracket's underside (= the 1301 hub's flat face);
+# X front (the gear side), Y left (the servo side), Z up towards the fingertips. Link 4 frame: Z = 111.0 (build_link4.py).
 # The hub clamps on a round shaft, so wrist rotation zero is not registered (PARKED.md); X front is a modelling choice.
 # Three sub-assemblies, so the fingers can move:
 #   Body          plates, standoffs, bearings, servo, bracket, and the wrist's 1911 shaft and 1301 hub
@@ -32,7 +32,7 @@ CPL_SOCKET = (-1.48, 1.42)                    # 4001 spline socket (local y)
 CPL_BORE = 11.0                               # 4001 6 mm bore depth
 IDLE_SHAFT, DRIVE_SHAFT = 50.0, 20.0   # idle: measured 50. Drive: ASSUMED; hidden, but its end is flush with the hub
                                        # (photo), which leaves room for 25 mm at most; goBILDA lists 20 and 30
-WRIST_SHAFT_TOP = 11.5 # 1911 end above the bracket's underside (Link 4: measured 28.0 and 16.5 above the channel)
+WRIST_SHAFT_TOP = 13.0 # 1911 end above the bracket's underside: 28.0 (measured) and 15.0 (build_link4.py) above the channel
 LEAN = 1.5             # degrees, both fingers towards +Y. The gears' teeth line up with the arms, so meshing needs the two
                        # leans to add up to 3 (half a tooth): parallel fingers lean 1.5 each. Direction from the photo
 FOAM_T = 5.4           # foam board, one each side of the arm (measured)
@@ -91,7 +91,7 @@ def bearing(x, y, outward):
     return place((Z if outward < 0 else neg(Z), X if outward < 0 else neg(X), Y), (0, BRG_BODY, 0), (x, y, PLATE_Z))
 
 body = [
- ('wrist_hub',     '1301-0016-0010', place((neg(Y), neg(Z), X), (-28.05, -12.76, 24), (0, 0, 0))),   # flange on the bracket, boss up in its bore, clamp slot to the back (photos)
+ ('wrist_hub',     '1301-0016-0010', place((Y, Z, X), (-28.05, -4.76, 24), (0, 0, 0))),   # flat face on the bracket, boss down on Link 4's bearing, clamp slot to the back (photos)
  ('wrist_shaft',   '1911-0025-1036', place((X, neg(Z), Y), (0, -1.5, 0), (0, 0, WRIST_SHAFT_TOP))),
  ('bracket',       '1202-0001-0001', place((Y, Z, X), (0, 0, 0), (0, 0, 0))),
  ('plate_front',   '1123-0048-0096', place((X, Y, Z), (-24, 48, -21.5), (x_f0, 0, PLATE_Z))),
