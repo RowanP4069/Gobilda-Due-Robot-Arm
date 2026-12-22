@@ -138,11 +138,11 @@
   const int16_t jointCentre[NUM_JOINTS] =        { 300, 300, 300, 300, 300, 300};  //expressed as PWM "ticks" out of 4095
   const int16_t jointMax[NUM_JOINTS] =           { 505, 430, 505, 505, 505, 505};
   // Values are degrees of rotation matching the configuration space above.
-  const int16_t jointMinDeg[NUM_JOINTS] =        { -90,-112, -90, -90, -90, -90};  //WARNING: Min and Max should be symetrical around centre 
+  const int16_t jointMinDeg[NUM_JOINTS] =        {-150,-112,-150,-150,-150,-150};  //WARNING: Min and Max should be symetrical around centre 
   const int16_t jointCentreDeg[NUM_JOINTS] =     {   0,   0,   0,   0,   0,   0};  //expressed as degrees
-  const int16_t jointMaxDeg[NUM_JOINTS] =        {  90, 112,  90,  90,  90,  90};
+  const int16_t jointMaxDeg[NUM_JOINTS] =        { 150, 112, 150, 150, 150, 150};
   // Joint speeds and wait times
-  const int16_t servoRotationSpeed[NUM_JOINTS] = { 200,2100, 200, 200, 200, 200}; //For each joint, microseconds per ROTATION_SPEED_DEGREES of servo travel (including any gearing) from servo datasheet
+  const int16_t servoRotationSpeed[NUM_JOINTS] = { 200,2100, 200, 200, 200, 200}; //For each joint, milliseconds per ROTATION_SPEED_DEGREES of servo travel (including any gearing) from servo datasheet
   const int16_t startWait[NUM_JOINTS] =          { 250,5000, 250, 250, 250, 250}; //Wait time for joint to achieve start position
   const unsigned long diagWait = 15000; //Wait time in milliseconds between publishDiagnostics() 
   // Reflected Binary (Gray) Code to Degrees - Array values (rounded degrees) indexed by 8-bit Gray scale value. This needs to match the specific encoder layout and bit order chosen. See configuration spreadsheet. 
