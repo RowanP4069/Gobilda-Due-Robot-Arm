@@ -14,6 +14,7 @@ FreeCAD model of the arm as built, with the scripts that build it.
 | `gripper.FCStd` | Gripper assembly, built the same way, as three sub-assemblies: body, driven finger and idle finger. Also holds the foam finger sleeves (approximate outline). |
 | `arm.FCStd` | Whole arm: links to the six assemblies above, vertical with the gripper shut. To change the pose, select `Pose` in the tree and edit its angles in the Data tab. No joint limits are applied. |
 | `parts-list.csv` | goBILDA parts per link: part number, description, quantities, STEP file name, goBILDA listed mass and product page. |
+| `vendor/gobilda/` | goBILDA's STEP files for the parts used in the arm, unmodified. Not covered by the repo licence; see `NOTICE.md` in that folder. |
 | `tools/step_to_fcstd.py` | Converts goBILDA STEP files to one FreeCAD document per part. |
 | `tools/build_base.py` | Builds `base.FCStd`; also makes the shortened servo shaft it needs in `cad/vendor/modified/`. |
 | `tools/build_link1.py` | Builds `link1-base-shoulder.FCStd`; also makes the modified parts it needs in `cad/vendor/modified/` (trimmed 1111 channel, and the gearbox housing with its bearings, servo and pinion from the 3206 STEP). |
@@ -28,22 +29,20 @@ FreeCAD model of the arm as built, with the scripts that build it.
 
 ## What is not in the repo
 
-goBILDA's STEP files, and the part files converted from them, are not committed (see `docs/DECISIONS.md`). They go in `cad/vendor/`, which git ignores. Until you have rebuilt them, the assemblies open with missing links.
+The FreeCAD part files converted from goBILDA's STEP files (`cad/vendor/gobilda-fcstd/`) and the modified parts (`cad/vendor/modified/`) are not committed; the scripts regenerate them. Until you have rebuilt them, the assemblies open with missing links. STEP files for parts in `parts-list.csv` that the as-built arm does not use are not included either; download them from the `gobilda_url` page if you need them.
 
 ## Rebuilding the parts
 
 Needs FreeCAD; the scripts run headless with `freecad.cmd` (`freecadcmd` on some Linux installs).
 
-1. Download the STEP file for each part in `parts-list.csv` from its goBILDA product page (`gobilda_url` column). Keep goBILDA's file names; the converter matches on the part number at the start of the name.
-2. Put the STEP files in `cad/vendor/gobilda/`.
-3. Convert them, from the repo root:
+1. Convert the STEP files in `cad/vendor/gobilda/`, from the repo root. The converter matches on the part number at the start of each file name:
 
    ```
-   freecad.cmd cad/tools/step_to_fcstd.py -- cad/vendor/gobilda cad/vendor/gobilda-fcstd <part_number> [...]
+   freecad.cmd cad/tools/step_to_fcstd.py -- cad/vendor/gobilda cad/vendor/gobilda-fcstd $(ls cad/vendor/gobilda | grep STEP | cut -c1-14)
    ```
 
    Each part prints its solid count, validity, volume and bounding box; `ERROR` means zero or several STEP files matched that part number.
-4. Open `cad/link4-wrist.FCStd` in FreeCAD. The links resolve to `cad/vendor/gobilda-fcstd/`.
+2. Open `cad/link4-wrist.FCStd` in FreeCAD. The links resolve to `cad/vendor/gobilda-fcstd/`.
 
 To rebuild an assembly from its script instead (this overwrites the committed file):
 

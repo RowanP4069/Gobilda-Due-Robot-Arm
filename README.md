@@ -30,4 +30,4 @@ Libraries: Adafruit PWM Servo Driver, Adafruit MPU6050 (+ Unified Sensor, BusIO)
   (code and PCB: https://github.com/RowanP4069/Arduino_Due_6-channel_Servo_Current_Sensor_Shield)
 
 ## Licence
-LGPL-2.1, see LICENSE.
+LGPL-2.1, see LICENSE. This does not cover goBILDA's STEP files in `cad/vendor/gobilda/`, which are included with goBILDA's permission; see the [notice](cad/vendor/gobilda/NOTICE.md).

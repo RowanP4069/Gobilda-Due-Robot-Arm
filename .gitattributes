@@ -2,3 +2,6 @@
 *.pdf  binary
 *.xlsx binary
 *.png  binary
+# Vendor STEP files: no line-ending conversion, so they stay byte-identical
+*.STEP -text
+*.step -text
