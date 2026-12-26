@@ -31,3 +31,7 @@ One dated line each. All entries are Rowan's call.
 - 2026-12-26 — Joint 6: keep the fitted servo, which is electronically clamped short of its rated travel, and set the joint's limits to the measured travel.
 - 2026-12-26 — Shoulder servo is recorded as HS-788HB, as sold; its sticker reads HS-785HB.
 - 2026-12-26 — Sample_0 (pre-PCB current-sensor prototype) stays out of this repo.
+- 2026-12-26 — Joints 1–5: zero is a 1500 µs pulse (308 ticks), as goBILDA specifies, not 300 ticks. New limits: 103/308/513 for joints 1, 3, 4 and 5; 178/308/438 for the shoulder.
+- 2026-12-26 — Joint zeros are set at the zero pose in kinematics.md: arm vertical, base and wrist rotation square to the steel plate.
+- 2026-12-26 — Joints on splines are fitted to the nearest tooth; the remaining error is corrected by a small per-joint trim in the sketch.
+- 2026-12-26 — recordedPose order and names: 0 park, 1 park-lead-low, 2 park-lead-high, 3 vertical.

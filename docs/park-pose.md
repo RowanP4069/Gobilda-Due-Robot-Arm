@@ -7,7 +7,7 @@ fingers folded back. The gripper frame carries the weight, not the fingers or ge
 
 | Joint | Angle | Ticks |
 |---|---|---|
-| 1 base | 0 | 300 |
+| 1 base | 0 | centre |
 | 2 shoulder | about 73 deg from upright | about 85 from centre |
 | 3 elbow | about 95 deg from straight | about 130 from centre |
 | 4 wrist pitch | about 11 deg from straight | about 16 from centre |
@@ -19,8 +19,25 @@ fingers folded back. The gripper frame carries the weight, not the fingers or ge
 - The forearm leans outward about 10 deg. It cannot be vertical at this height, because the gripper
   servo would hit the steel base.
 
+## Recorded poses
+Angles in degrees from the zero pose in kinematics.md; gripper in ticks. Draft: ticks for joints 1-5 follow
+once the joints are zeroed and the directions confirmed.
+
+| `recordedPose` | Name | Base | Shoulder | Elbow | Wrist pitch | Wrist rotation | Gripper |
+|---|---|---|---|---|---|---|---|
+| 0 | park | 0 | 73 | 95 | 11 | 90, servo faces the base | 452, folded back |
+| 1 | park-lead-low | 0 | 45 | 95 | 11 | 90 | 452 |
+| 2 | park-lead-high | 0 | 30 | 95 | 11 | 90 | 333, fingers out sideways |
+| 3 | vertical | 0 | 0 | 0 | 0 | 0 | 333 |
+
+- Leaving park runs 0, 1, 2, 3; parking runs 3, 2, 1, 0. Each pose is reached before the next starts.
+- 0 to 1 moves only the shoulder: the gripper goes outward and up, away from the steel.
+- The fingers unfold between 1 and 2, before the wrist rotates between 2 and 3.
+- Clearance above the table in the model, in any order of joint movement: at least 24 mm from 1 to 2, and 60 mm
+  from 2 to 3. Wiring and contact between the arm's own parts are not checked.
+
 ## Bucket
-One strip of 1.5 mm aluminium with two bends, after a card prototype.
+One strip with two bends. Card prototype in progress; final material not decided. Dimensions assume 1.5 mm sheet.
 
 | Part | Dimension |
 |---|---|
