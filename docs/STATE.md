@@ -20,6 +20,7 @@
 - PCA9685 calibration and test sketches: tools/pca9685/
 - IMU and reflectance-array tests: experiments/
 - Gray-code base encoder disc design: hardware/gray-encoder/
+- Gripper finger skin template (foam core, V2): hardware/finger-skins/
 - Park pose and bucket design: docs/park-pose.md
 - CAD model, parts list and build scripts: cad/ (goBILDA's STEP files in cad/vendor/gobilda/; converted and modified parts are regenerated locally, not committed)
 - Build history and write-ups: see README links

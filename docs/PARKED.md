@@ -12,7 +12,7 @@ Not active. Move to STATE.md "Next actions" when picked up (max 5 active).
 - Commands: cartesian, goto (recorded poses), grip, poseDegrees, jointDegrees (degreesToTicks()/ticksToDegrees() helpers exist, commented out).
 - Make STEP_SIZE adjustable from the command line (requires #4 fixed first).
 - Drive servo PWM directly from the Due instead of the PCA9685.
-- Gripper: durable finger-sleeve material.
+- Gripper: durable finger-sleeve material. Outline: hardware/finger-skins/.
 - Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
 - Update the Black Magic Probe firmware to v2.1 (project moved to Codeberg; `swdp_scan` is now `swd_scan`) before SWD debugging. Check `monitor version` first.
 - SWD debugging with a Black Magic Probe (Due SWD cable, editor support: IDE 2 via local platform.local.txt with servertype bmp).
