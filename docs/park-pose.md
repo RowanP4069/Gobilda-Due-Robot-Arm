@@ -12,7 +12,7 @@ fingers folded back. The gripper frame carries the weight, not the fingers or ge
 | 3 elbow | about 95 deg from straight | about 130 from centre |
 | 4 wrist pitch | about 11 deg from straight | about 16 from centre |
 | 5 wrist rotation | gripper servo faces the base | not known until its zero is reset |
-| 6 gripper | folded back | 472 (measured) |
+| 6 gripper | folded back, 165 deg from parallel | 452 (measured) |
 
 - The signs for joints 2-4 are not confirmed, and the zeros of joints 1-5 need resetting first.
 - With the tool head vertical, joints 2, 3 and 4 add up to 180 deg: a check on their zeros.

@@ -49,9 +49,9 @@
           - there is enough movement there for the needs of the actuator.
           - joint 6 mins, maxs and poses have been adjusted accordingly.
           - Test observation (in ticks) 
-            - 222 = fingers closed (estimated),
-            - 347 = 85° from parallel,
-            - 472 = folded back
+            - 214 = fingers closed, tips touching (measured),
+            - 333 = about 78° from parallel,
+            - 452 = folded back, 165° from parallel (measured)
             - when the wrist is oriented that way the finger hits the wrist servo by about 2400 µs (493 ticks).
     Sensor / Peripheral Types
       MPU6050 wrist motion detector 
@@ -143,13 +143,13 @@
   const int8_t pwmPort [NUM_JOINTS] =            {   1,   2,   3,   4,   5,   6}; //Define PCA9685 port for each joint
   // Define the configuration space of the robot arm.  WARNING: Workspace will be more limited (most commonly by a tabletop)
   // Values are ticks out of 4095 defining the endpoint of the high PWM pulse. Ref. PCA9685 library setPWM() method.
-  const int16_t jointMin[NUM_JOINTS] =           {  95, 170,  95,  95,  95, 222};  //WARNING: Min and Max should be symetrical around centre 
-  const int16_t jointCentre[NUM_JOINTS] =        { 300, 300, 300, 300, 300, 347};  //expressed as PWM "ticks" out of 4095
-  const int16_t jointMax[NUM_JOINTS] =           { 505, 430, 505, 505, 505, 472};
+  const int16_t jointMin[NUM_JOINTS] =           {  95, 170,  95,  95,  95, 214};  //WARNING: Min and Max should be symetrical around centre 
+  const int16_t jointCentre[NUM_JOINTS] =        { 300, 300, 300, 300, 300, 333};  //expressed as PWM "ticks" out of 4095
+  const int16_t jointMax[NUM_JOINTS] =           { 505, 430, 505, 505, 505, 452};
   // Values are degrees of rotation matching the configuration space above.
-  const int16_t jointMinDeg[NUM_JOINTS] =        {-150,-112,-150,-150,-150, -94};  //WARNING: Min and Max should be symetrical around centre 
+  const int16_t jointMinDeg[NUM_JOINTS] =        {-150,-112,-150,-150,-150, -87};  //WARNING: Min and Max should be symetrical around centre 
   const int16_t jointCentreDeg[NUM_JOINTS] =     {   0,   0,   0,   0,   0,   0};  //expressed as degrees
-  const int16_t jointMaxDeg[NUM_JOINTS] =        { 150, 112, 150, 150, 150,  94};
+  const int16_t jointMaxDeg[NUM_JOINTS] =        { 150, 112, 150, 150, 150,  87};
   // Joint speeds and wait times
   const int16_t servoRotationSpeed[NUM_JOINTS] = { 200,2100, 200, 200, 200, 200}; //For each joint, milliseconds per ROTATION_SPEED_DEGREES of servo travel (including any gearing) from servo datasheet
   const int16_t startWait[NUM_JOINTS] =          { 250,5000, 250, 250, 250, 250}; //Wait time for joint to achieve start position
@@ -210,7 +210,7 @@
   bool mpu_status_ok = false;
   // Test of Array use for recorded Poses
    array<array<int16_t, NUM_JOINTS>, NUM_RECORDED_POSES> recordedPose = {
-    { 300, 300, 300, 300, 300, 347} // Standing Straight up
+    { 300, 300, 300, 300, 300, 333} // Standing Straight up
   };
 
 //Library object instantiation
