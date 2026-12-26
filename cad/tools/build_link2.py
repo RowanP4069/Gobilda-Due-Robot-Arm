@@ -3,7 +3,7 @@
 # Elbow axis at (0, 0, ELBOW_Z). The elbow servo and the shoulder gear are at the front (+X).
 # Boundaries (DECISIONS.md): parts fixed to an actuator output go with the child link. So Link 2 has
 # the shoulder output parts (tube, both clamps, gear, spacer, shims) but not the gearbox housing,
-# HS-785HB or pinion (Link 1); and the elbow servo, its plate and the elbow bearings, but not the elbow
+# HS-788HB or pinion (Link 1); and the elbow servo, its plate and the elbow bearings, but not the elbow
 # D-shaft, coupler or collar (Link 3, build_link3.py).
 # Usage: freecad.cmd build_link2.py -- <cad_dir>
 import sys, os, math, FreeCAD, Part

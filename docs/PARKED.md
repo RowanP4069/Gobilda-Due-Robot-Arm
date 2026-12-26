@@ -1,8 +1,9 @@
 # Parked
 Not active. Move to STATE.md "Next actions" when picked up (max 5 active).
 
-- Migrate wrist IMU from MPU6050 to BNO085; investigate MPU6050 getEvent() hang (possible power issue); diagnostic publish rate may be too slow for IMU data (averaging?).
-- Use IMU data as positional feedback for the arm.
+- Migrate wrist IMU from MPU6050 to BNO085; the getEvent() hang is #9; diagnostic publish rate may be too slow for IMU data (averaging?).
+- Use IMU data as positional feedback for the arm. One use: check the wrist's tilt against a stored parked reading before `start`.
+- Servo position feedback: tap the internal 5 kOhm pot wiper on each servo (buffered, 3.3 V max, external ADC), so start-up can begin from the arm's actual pose.
 - Integrate the 6-channel current sensor shield into the controller.
 - I2C fast mode (Wire.setClock(400000)) for the PCA9685 bus.
 - Base encoder: confirm QTRX control-pin usage; replace the fixed 500 threshold with calibration.
@@ -12,7 +13,9 @@ Not active. Move to STATE.md "Next actions" when picked up (max 5 active).
 - Make STEP_SIZE adjustable from the command line (requires #4 fixed first).
 - Drive servo PWM directly from the Due instead of the PCA9685.
 - Gripper: durable finger-sleeve material.
-- SWD debugging with a Black Magic Probe (firmware update, Due SWD cable, editor support: IDE 2 via local platform.local.txt with servertype bmp).
+- Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
+- Update the Black Magic Probe firmware to v2.1 (project moved to Codeberg; `swdp_scan` is now `swd_scan`) before SWD debugging. Check `monitor version` first.
+- SWD debugging with a Black Magic Probe (Due SWD cable, editor support: IDE 2 via local platform.local.txt with servertype bmp).
 - Rename experiment folders to consistent names (folder and .ino together).
 - Potential migration to Arduino GIGA R1 WiFi (same Mega/Due footprint, 3.3V logic). Pin map checked against current shields: no blockers. A8 current-sensor divider (2.4k/4.7k) checked: worst case 3.31-3.48 V, within the STM32H7 analog-pin limit (VDDA + 0.3 V = 3.6 V). Wire1 (SDA1/SCL1) header position and bus addresses checked: OK. Before switching: set analogReadResolution(10) explicitly; test-compile on the GIGA core. micro-ROS: community GIGA build targets the Mbed core, which is being deprecated in favour of the Zephyr core; check compatibility before relying on it.
 - 3D printed skin in stages (joint caps, then half shells, then full shells), by a print service or makerspace, starting with a fit test piece. Check added mass against shoulder torque, servo cooling and cable clearance.

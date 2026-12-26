@@ -25,3 +25,9 @@ One dated line each. All entries are Rowan's call.
 - 2026-12-21 — CAD link boundaries split at the actuator output: everything fixed to the output side (servo spline, or the driven gear at a gear mesh) goes with the child link, including shafts, couplers, hubs, clamps and driven gears; the actuator body and its pinion stay with the parent. Gear ratios belong in the joint transmission, not the link geometry. Bearings still go with the part they are fitted into. Amends the earlier 2026-12-21 boundary entry.
 - 2026-12-21 — CAD link boundary at the base rotation joint: the servo body turns with Link 1 and its output is fixed to the baseplate, so the servo shaft (1911) and hub (1301) go in the base. Amends the actuator-output entry: output-side parts go with the link the output is fixed to, parent or child.
 - 2026-12-24 — CAD: commit goBILDA's unmodified STEP files for the as-built arm (35 parts) in cad/vendor/gobilda/, with goBILDA's permission (2026-12-21) and a notice; they are not covered by the repo licence. Converted and modified part files stay uncommitted, as the scripts regenerate them. Amends the 2026-12-19 and 2026-12-20 CAD entries that keep the goBILDA files uncommitted.
+- 2026-12-24 — Park pose #1: face-plant to the arm's right, base rotation at zero, gripper frame near table level. Expected to change as it is tested. Details in park-pose.md.
+- 2026-12-24 — Leaving the park pose is sequenced, not all joints at once: shoulder first; the wrist does not rotate until the fingers have unfolded. Parking runs in reverse.
+- 2026-12-24 — No general cap on joint speed.
+- 2026-12-26 — Joint 6: keep the fitted servo, which is electronically clamped short of its rated travel, and set the joint's limits to the measured travel.
+- 2026-12-26 — Shoulder servo is recorded as HS-788HB, as sold; its sticker reads HS-785HB.
+- 2026-12-26 — Sample_0 (pre-PCB current-sensor prototype) stays out of this repo.
