@@ -11,17 +11,17 @@ fingers folded back. The gripper frame carries the weight, not the fingers or ge
 | 2 shoulder | about 73 deg from upright | about 85 from centre |
 | 3 elbow | about 95 deg from straight | about 130 from centre |
 | 4 wrist pitch | about 11 deg from straight | about 16 from centre |
-| 5 wrist rotation | gripper servo faces the base | not known until its zero is reset |
+| 5 wrist rotation | 90 deg, gripper servo faces the base | about 123 from centre |
 | 6 gripper | folded back, 165 deg from parallel | 452 (measured) |
 
-- The signs for joints 2-4 are not confirmed, and the zeros of joints 1-5 need resetting first.
+- The signs for joints 2-5 are not confirmed. "Centre" is each joint's zero, including its trim.
 - With the tool head vertical, joints 2, 3 and 4 add up to 180 deg: a check on their zeros.
 - The forearm leans outward about 10 deg. It cannot be vertical at this height, because the gripper
   servo would hit the steel base.
 
 ## Recorded poses
 Angles in degrees from the zero pose in kinematics.md; gripper in ticks. Draft: ticks for joints 1-5 follow
-once the joints are zeroed and the directions confirmed.
+once the directions are confirmed.
 
 | `recordedPose` | Name | Base | Shoulder | Elbow | Wrist pitch | Wrist rotation | Gripper |
 |---|---|---|---|---|---|---|---|

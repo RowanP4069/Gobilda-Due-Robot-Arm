@@ -5,7 +5,7 @@
 - Toolchain and library versions: see DECISIONS.md.
 
 ## Next actions
-1. Zero joints 1–5 at 1500 µs, then put the new centres, limits and trims in the sketch (see DECISIONS.md). Two host tests use ticks below the new minimum of 103 and need new values: `joint 1,95` and `joint 3,100`.
+1. Put the new centres, limits and trims in the sketch (see DECISIONS.md). Joints 1–5 are zeroed at 308, 301, 309, 317 and 308 ticks: trims 0, -7, +1, +9 and 0 from 308. Two host tests use ticks below the new minimum of 103 and need new values: `joint 1,95` and `joint 3,100`.
 2. Fix #5, then tag v3.0.1. Poses are drafted in park-pose.md.
 3. Park bucket: finish the card prototype, then check the servo gap, the seat heights and whether the unpowered arm stays put. Then choose the material.
 4. Finger skins V2: cut and fit, then remeasure joint 6 closed (214 ticks with V1).
@@ -29,7 +29,8 @@
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: joint 6 limits measured with both fingers (214/333/452); finger skin template V2; park pose notes.
-- Decided: park pose and sequenced lift; joint zeros at 1500 µs; recorded pose names and order.
-- In progress: card prototype of the park bucket; bucket material open again.
-- Next: zero joints 1–5, then #5.
+- Changed: joints 1–5 zeroed at the zero pose in kinematics.md and rechecked with the support slack (joint 5 re-clamped after that). Joints 1 and 5 clamp on round shafts, so need no trim.
+- Learned: joint 5's zero must have the gripper gears facing the arm's front. Facing right, parking would need 180 degrees, beyond the servo's 150.
+- Parked: `off` command.
+- Not done: joint directions, and the range test on joints 1, 3, 4 and 5.
+- Next: the sketch changes in action 1. Until then the sketch still starts at the old centres, at full speed (#5).
