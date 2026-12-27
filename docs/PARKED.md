@@ -9,10 +9,11 @@ Not active. Move to STATE.md "Next actions" when picked up (max 5 active).
 - Base encoder: confirm QTRX control-pin usage; replace the fixed 500 threshold with calibration.
 - Joint step-wait timing uses no-load datasheet speeds; add an allowance for load.
 - ROS 2 integration (incl. publishing pose); separate serial and ROS I/O; investigate the Due's second (native) USB port for ROS alongside serial. Options: serial bridge with a ros2_control hardware interface on the PC; micro-ROS on the board (Due is a community port with 96 kB RAM; micro_ros_arduino has no Lyrical branch); or none. MoveIt 2 needs a URDF.
-- Commands: cartesian, goto (recorded poses), grip, poseDegrees, jointDegrees (degreesToTicks()/ticksToDegrees() helpers exist, commented out).
+- Commands: cartesian, goto (recorded poses), grip, poseDegrees, jointDegrees. The degree/tick conversions exist but are not range checked: check every joint with jointInRange() before queuing any of the pose.
 - Command: `off`, to stop the pulses to all servos (`setPWM(port, 0, 4096)` on every port, as in the zeroing test sketch). The arm may go limp, so use it only when parked or supported. The sketch no longer knows the arm's position afterwards, so the next move must go through `start`.
 - Make STEP_SIZE adjustable from the command line (requires #4 fixed first).
-- Drive servo PWM directly from the Due instead of the PCA9685.
+- Drive servo PWM directly from the board instead of the PCA9685, when moving to the GIGA. Converting the centres and limits to microseconds needs the PCA9685's real PWM period, measured while it is still fitted (calculated: 4.864 µs per tick, against 4.883 nominal).
+- ticksToMicros(), for comparing diagnostics with servo specs and the oscilloscope.
 - Gripper: durable finger-sleeve material. Outline: hardware/finger-skins/.
 - Compare editors: IDE 2 / VS Code + arduino-cli / PyCharm, including SWD debug support.
 - Update the Black Magic Probe firmware to v2.1 (project moved to Codeberg; `swdp_scan` is now `swd_scan`) before SWD debugging. Check `monitor version` first.

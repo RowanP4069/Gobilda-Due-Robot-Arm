@@ -35,3 +35,7 @@ One dated line each. All entries are Rowan's call.
 - 2026-12-26 — Joint zeros are set at the zero pose in kinematics.md: arm vertical, base and wrist rotation square to the steel plate.
 - 2026-12-26 — Joints on splines are fitted to the nearest tooth; the remaining error is corrected by a small per-joint trim in the sketch.
 - 2026-12-26 — recordedPose order and names: 0 park, 1 park-lead-low, 2 park-lead-high, 3 vertical.
+- 2026-12-27 — Spline-fit error is built into each joint's centre (308, 301, 309, 317, 308), not a separate trim. Limits are absolute pulse limits and need not be symmetrical about the centre. Degree conversion will work from the centre. Amends the 2026-12-26 limits and trim entries.
+- 2026-12-27 — Recorded poses are in degrees from the zero pose, signs as in kinematics.md; limits, centres and stepping stay in ticks. Joint 6's zero is its servo centre (333 ticks) for now.
+- 2026-12-27 — recordedPose order: 0 vertical, 1 park, 2 park-lead-low, 3 park-lead-high. Amends the 2026-12-26 order.
+- 2026-12-27 — Keep the PCA9685 until the move to the Arduino GIGA.

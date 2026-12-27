@@ -14,27 +14,28 @@ fingers folded back. The gripper frame carries the weight, not the fingers or ge
 | 5 wrist rotation | 90 deg, gripper servo faces the base | about 123 from centre |
 | 6 gripper | folded back, 165 deg from parallel | 452 (measured) |
 
-- The signs for joints 2-5 are not confirmed. "Centre" is each joint's zero, including its trim.
+- "Centre" is each joint's `jointCentre`. Whether ticks go up or down from it depends on `jointDirection`, not yet
+  confirmed on the arm.
 - With the tool head vertical, joints 2, 3 and 4 add up to 180 deg: a check on their zeros.
 - The forearm leans outward about 10 deg. It cannot be vertical at this height, because the gripper
   servo would hit the steel base.
 
 ## Recorded poses
-Angles in degrees from the zero pose in kinematics.md; gripper in ticks. Draft: ticks for joints 1-5 follow
-once the directions are confirmed.
+Angles in degrees from the zero pose, signs as in kinematics.md; gripper in degrees from its servo centre (333 ticks).
+Draft: not to be sent to the arm until each joint's `jointDirection` is confirmed.
 
 | `recordedPose` | Name | Base | Shoulder | Elbow | Wrist pitch | Wrist rotation | Gripper |
 |---|---|---|---|---|---|---|---|
-| 0 | park | 0 | 73 | 95 | 11 | 90, servo faces the base | 452, folded back |
-| 1 | park-lead-low | 0 | 45 | 95 | 11 | 90 | 452 |
-| 2 | park-lead-high | 0 | 30 | 95 | 11 | 90 | 333, fingers out sideways |
-| 3 | vertical | 0 | 0 | 0 | 0 | 0 | 333 |
+| 0 | vertical | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 | park | 0 | 73 | 95 | 11 | 90, servo faces the base | 87, folded back |
+| 2 | park-lead-low | 0 | 45 | 95 | 11 | 90 | 87 |
+| 3 | park-lead-high | 0 | 30 | 95 | 11 | 90 | 0, fingers out sideways |
 
-- Leaving park runs 0, 1, 2, 3; parking runs 3, 2, 1, 0. Each pose is reached before the next starts.
-- 0 to 1 moves only the shoulder: the gripper goes outward and up, away from the steel.
-- The fingers unfold between 1 and 2, before the wrist rotates between 2 and 3.
-- Clearance above the table in the model, in any order of joint movement: at least 24 mm from 1 to 2, and 60 mm
-  from 2 to 3. Wiring and contact between the arm's own parts are not checked.
+- Leaving park runs 1, 2, 3, 0; parking runs 0, 3, 2, 1. Each pose is reached before the next starts.
+- 1 to 2 moves only the shoulder: the gripper goes outward and up, away from the steel.
+- The fingers unfold between 2 and 3, before the wrist rotates between 3 and 0.
+- Clearance above the table in the model, in any order of joint movement: at least 24 mm from 2 to 3, and 60 mm
+  from 3 to 0. Wiring and contact between the arm's own parts are not checked.
 
 ## Bucket
 One strip with two bends. Card prototype in progress; final material not decided. Dimensions assume 1.5 mm sheet.
