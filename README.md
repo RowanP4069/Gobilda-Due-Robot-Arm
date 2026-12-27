@@ -14,6 +14,7 @@ with servos driven through an Adafruit PCA9685 I2C PWM board.
 | `tools/pca9685/` | PCA9685 oscillator calibration and servo test sketches |
 | `experiments/` | MPU6050 and QTRX reflectance-array tests |
 | `hardware/gray-encoder/` | Gray-code base encoder disc (LaTeX and PDF), encoding spreadsheet |
+| `hardware/parking-station/` | 3D-printed station that holds the parked arm (draft): STL, STEP and source |
 | `archive/` | Earlier controller versions |
 | `docs/` | State, decisions, parked ideas |
 

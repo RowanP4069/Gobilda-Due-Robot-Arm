@@ -38,16 +38,8 @@ Draft: not to be sent to the arm until each joint's `jointDirection` is confirme
   from 3 to 0. Wiring and contact between the arm's own parts are not checked.
 
 ## Bucket
-One strip with two bends. Card prototype in progress; final material not decided. Dimensions assume 1.5 mm sheet.
-
-| Part | Dimension |
-|---|---|
-| Flange on the steel base, slotted round the two nearest standoffs | 7 mm slots, 67.9 mm apart, 29.7 mm in from the edge |
-| Drop down the side of the steel | 19.5 mm (steel is 20 mm) |
-| Floor along the table | 68 mm out, 130 mm wide |
-| Side plate seat | 3 mm above the table |
-| Servo plate seat | 4 mm above the side plate seat |
-| Gap, gripper servo to steel | 3 mm |
+A 3D print. Dimensions, print files and what still needs measuring are in
+[hardware/parking-station/](../hardware/parking-station/README.md).
 
 - Keep the flange clear of the second standoff pair (41 mm in, 90.5 mm apart).
 - No outer wall: the gripper swings outward as it lifts.

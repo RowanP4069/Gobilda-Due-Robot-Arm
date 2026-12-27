@@ -39,3 +39,4 @@ One dated line each. All entries are Rowan's call.
 - 2026-12-27 — Recorded poses are in degrees from the zero pose, signs as in kinematics.md; limits, centres and stepping stay in ticks. Joint 6's zero is its servo centre (333 ticks) for now.
 - 2026-12-27 — recordedPose order: 0 vertical, 1 park, 2 park-lead-low, 3 park-lead-high. Amends the 2026-12-26 order.
 - 2026-12-27 — Keep the PCA9685 until the move to the Arduino GIGA.
+- 2026-12-27 — Parking station is a 3D print (filament, print service), not bent sheet. The keeper bolts to a shoulder on the station, not through the flange.
