@@ -1,0 +1,23 @@
+partdown 3
+part "Keeper" {
+  material "PETG"
+  color "#6f777d"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  param thick = 5 mm in 5..6 mm "Thickness"
+
+  // Bar that stands upright behind the two nearest standoffs, so the station can't be pulled out
+  sketch plan on xy { outline = rect(79 mm, 12.8 mm, corner: 3 mm) }
+  bar = extrude(plan, thick)
+
+  // Screws come through from the shoulder
+  screw_holes = hole(bar.top, at: [[-12 mm, 0], [12 mm, 0]], d: 3.4 mm)
+
+  // Pockets that stop the nuts turning
+  sketch nut_plan on bar.top { nuts = repeat(ngon(6, across: 5.8 mm), at: [[-12 mm, 0], [12 mm, 0]]) }
+  nut_pockets = cut(nut_plan, depth: 2.7 mm)
+
+  frame print_bed = place(bar.bottom, at: [0, 0])
+  frame underside = place(bar.bottom, at: [0, 0])
+  frame nut_floors = place(nut_pockets.floor, at: [[-12 mm, 0], [12 mm, 0]])
+}

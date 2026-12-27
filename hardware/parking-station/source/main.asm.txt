@@ -1,0 +1,13 @@
+partdown 3
+assembly "Robot arm parking station" {
+  use station = part("station.part")
+  use keeper = part("keeper.part")
+  use screws = part("screw.part", copies: 2)
+  use nuts = part("nut.part", copies: 2)
+
+  joint keeper_mount = fixed(station.keeper_seat, keeper.underside)
+  joint screw_mount = fixed(station.screw_seats, screws.seat)
+  // Nuts sit on the floor of their pockets, in the keeper's back
+  joint nut_mount = fixed(keeper.nut_floors, nuts.seat)
+  fit threads = threaded(screws, nuts, pitch: 0.5 mm)
+}

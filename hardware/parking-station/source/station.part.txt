@@ -1,0 +1,125 @@
+partdown 3
+part "Parking station" {
+  material "PETG"
+  color "#f2b61c"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: the servo gap and both seat heights come from the CAD model, and are not yet checked on the parked arm
+  param servo_gap = 3 mm in 1..8 mm "Gap, gripper servo to steel"
+  param side_seat = 3 mm in 2..6 mm "Side plate seat above table"
+  param servo_step = 4 mm in 1..8 mm "Servo plate seat above side plate seat"
+  param steel_t = 20 mm in 18..22 mm "Steel base thickness"
+  param standoff_spacing = 67.9 mm in 64..72 mm "Between the two standoffs"
+  param standoff_in = 29.7 mm in 26..34 mm "Standoffs in from steel edge"
+  param length = 130 mm in 124..150 mm "Length along the steel edge"
+  param wall = 4 mm in 3..5 mm "Wall against the steel"
+  param flange_t = 5 mm in 4.5..7 mm "Flange thickness"
+  param flange_gap = 0.5 mm in 0..1 mm "Flange above steel"
+
+  let half = length / 2
+  let flange_z = steel_t + flange_gap
+  let top_z = flange_z + flange_t
+  let seat_top = side_seat + servo_step
+  // Inner face of the side plate, and back face of the servo plate, out from the steel
+  let side_in = servo_gap + 58.7 mm
+  let servo_in = servo_gap + 29.7 mm
+  let reach = servo_gap + 65 mm
+  let slot_x = standoff_spacing / 2
+  // Face of the shoulder that the keeper bolts to, just behind the standoffs
+  let keeper_y = standoff_in + 3.8 mm
+  let bolt_z = top_z + 7 mm
+
+  // Floor: stands on the table, and its top is the side plate's seat
+  sketch floor_plan on xy {
+    outline = polygon([[-half, 0], [-half, -reach + 5 mm], [-half + 5 mm, -reach], [half, -reach], [half, 0]])
+  }
+  floor = extrude(floor_plan, side_seat)
+
+  // Wall: bears on the steel's edge, which sets the distance out and the squareness
+  sketch wall_plan on xz { outline = rect(length, top_z, center: [0, top_z / 2]) }
+  edge_wall = extrude(wall_plan, wall)
+
+  // Flange: lies over the steel, and clears the second pair of standoffs
+  sketch flange_plan on xy(flange_z) {
+    lobes = rect(length, 36 mm, center: [0, 17 mm])
+    left_slot = slot(from: [-slot_x, standoff_in - 1 mm], to: [-slot_x, 60 mm], width: 7 mm)
+    right_slot = slot(from: [slot_x, standoff_in - 1 mm], to: [slot_x, 60 mm], width: 7 mm)
+    outline = lobes - left_slot - right_slot
+  }
+  flange = extrude(flange_plan, flange_t)
+
+  // Servo plate seat, one straight step across the whole floor
+  sketch step_plan on xy {
+    outline = rect(length, 10 mm, center: [0, -servo_in - 0.3 mm])
+  }
+  servo_seat = extrude(step_plan, seat_top)
+
+  // Inner stops for the side plate, with a bay between them for the IMU. The left slopes print without support, and the right ones match them
+  sketch stop_plan on xz(servo_in) {
+    left_stop = polygon([[-40 mm - seat_top, 0], [-40 mm, seat_top], [-5.6 mm - servo_step, seat_top], [-5.6 mm, side_seat], [-5.6 mm, 0]])
+    right_stop = polygon([[18.4 mm - servo_step, side_seat], [18.4 mm, seat_top], [53 mm - servo_step, seat_top], [53 mm, side_seat], [53 mm, 0], [18.4 mm - servo_step, 0]])
+  }
+  side_stops = extrude(stop_plan, side_in - 0.5 mm - servo_in)
+
+  // End guides: funnel the side plate to its place along the steel edge
+  sketch guide_plan on xz(side_in - 5 mm) {
+    left_guide = polygon([[-59.6 mm, side_seat], [-50.6 mm, side_seat + 9 mm], [-49.1 mm, side_seat + 9 mm], [-42.6 mm, side_seat + 2.5 mm], [-42.6 mm, 1 mm], [-59.6 mm, 1 mm]])
+    right_guide = polygon([[55.4 mm, 1 mm], [55.4 mm, side_seat + 2.5 mm], [61.9 mm, side_seat + 9 mm], [half - 2 mm, side_seat + 9 mm], [half, side_seat + 7 mm], [half, 1 mm]])
+  }
+  end_guides = extrude(guide_plan, 10 mm)
+
+  // Right front corner, cut through floor and guide to match the left one
+  sketch corner_plan on xy { corner = polygon([[half - 5 mm, -reach], [half + 1 mm, -reach - 1 mm], [half, -reach + 5 mm]]) }
+  right_corner = cut(corner_plan)
+
+  // Window: nothing stands between the gripper servo and the steel, so the servo gap is all clearance
+  sketch window_plan on xz(wall + 1 mm) {
+    opening = polygon([[-52 mm, 14 mm], [-3 mm, 14 mm], [12 mm, 29 mm], [-57 mm, 29 mm], [-57 mm, 19 mm]], corner: [2 mm, 2 mm, 0, 0, 2 mm])
+  }
+  servo_window = cut(window_plan, depth: wall + 1 mm)
+
+  // Fillet that stiffens the bend
+  root = fillet(edges(floor.top, edge_wall, concave), 8 mm)
+
+  // Rib beside the window, where the wall is narrow
+  sketch rib_plan on yz(-half) { web = polygon([[-1 mm, 1 mm], [-1 mm, top_z - 2 mm], [-wall, top_z - 2 mm], [-22 mm, side_seat], [-22 mm, 1 mm]]) }
+  end_rib = extrude(rib_plan, 4 mm)
+
+  // The same rib at the other end
+  right_rib = mirror(end_rib, across: yz)
+
+  // Shoulder between the standoffs, that the upright keeper bolts to. Its left end slopes to print without support, and the right end matches
+  // why: Rowan wanted no keeper bolts through the flange
+  sketch shoulder_plan on xz(-keeper_y) {
+    outline = polygon([[-28 mm, flange_z + 1 mm], [-28 mm, top_z], [-15 mm, top_z + 13 mm], [15 mm, top_z + 13 mm], [28 mm, top_z], [28 mm, flange_z + 1 mm]])
+  }
+  shoulder = extrude(shoulder_plan, 11 mm)
+  shoulder_root = fillet(edges(flange.top, shoulder.front, concave), 3 mm)
+
+  // Keeper screws go in from outside, level, above the flange
+  keeper_holes = hole(shoulder.front, at: [[-12 mm, bolt_z], [12 mm, bolt_z]], d: 3.4 mm)
+
+  // Slots to bolt on a switch bracket later, recessed below for screw heads
+  sketch switch_plan on xy {
+    slots = slot(from: [2 mm, -16 mm], to: [2 mm, -23 mm], width: 3.4 mm) + slot(from: [16 mm, -16 mm], to: [16 mm, -23 mm], width: 3.4 mm)
+  }
+  switch_slots = cut(switch_plan)
+  sketch head_plan on floor.bottom {
+    heads = slot(from: [2 mm, 16 mm], to: [2 mm, 23 mm], width: 6.4 mm) + slot(from: [16 mm, 16 mm], to: [16 mm, 23 mm], width: 6.4 mm)
+  }
+  head_recesses = cut(head_plan, depth: 1.8 mm)
+
+  // Cable tie anchor for the switch and LED wires
+  sketch tie_plan on flange.top { ties = rect(2.2 mm, 5 mm, center: [22 mm, 10 mm]) + rect(2.2 mm, 5 mm, center: [32 mm, 10 mm]) }
+  tie_slots = cut(tie_plan)
+  sketch groove_plan on flange.bottom { groove = rect(12.2 mm, 5 mm, center: [27 mm, -10 mm]) }
+  tie_groove = cut(groove_plan, depth: 1.6 mm)
+
+  // Lead-in where the side plate drops past the stops
+  stop_edge = chamfer(edges(side_stops.end, side_stops.top), 1 mm)
+
+  frame print_bed = place(floor.left, at: [0, 0])
+  frame keeper_seat = place(origin: [0, keeper_y, bolt_z], z: [0, 1, 0], x: [1, 0, 0])
+  frame screw_seats = place(shoulder.front, at: [[-12 mm, bolt_z], [12 mm, bolt_z]])
+}
