@@ -133,26 +133,28 @@
   #endif
   #define BUF_LENGTH 128  // Buffer for the incoming command. 
   #define NUM_JOINTS 6 // Number of servo joints in the robot arm 
-  #define PWM_MAX_TICKS 4095 // Highest tick value accepted by PCA9685 setPWM()
-  #define NUM_RECORDED_POSES 1 // Number of poses (i.e., rows) in recordedPose array
+  #define PWM_MAX_TICKS 4095 // Highest tick value accepted by PCA9685 setPWM()    NB. 4096 = STOP PWM
+  #define NUM_RECORDED_POSES 4 // Number of poses (i.e., rows) in recordedPose array
   #define PCA9685_ADDRESS 0x40 // I2C of PCA9685
   #define QTRA_SENSOR_COUNT 8 // Number of tracks used in the QTRA refelctive sensor array to read the base rotation encoder wheel.
 
 
 //Constants
+  //                                             v  J1   J2   J3   J4   J5   J6 v
   const int8_t pwmPort [NUM_JOINTS] =            {   1,   2,   3,   4,   5,   6}; //Define PCA9685 port for each joint
   // Define the configuration space of the robot arm.  WARNING: Workspace will be more limited (most commonly by a tabletop)
   // Values are ticks out of 4095 defining the endpoint of the high PWM pulse. Ref. PCA9685 library setPWM() method.
-  const int16_t jointMin[NUM_JOINTS] =           {  95, 170,  95,  95,  95, 214};  //WARNING: Min and Max should be symetrical around centre 
-  const int16_t jointCentre[NUM_JOINTS] =        { 300, 300, 300, 300, 300, 333};  //expressed as PWM "ticks" out of 4095
-  const int16_t jointMax[NUM_JOINTS] =           { 505, 430, 505, 505, 505, 452};
-  // Values are degrees of rotation matching the configuration space above.
-  const int16_t jointMinDeg[NUM_JOINTS] =        {-150,-112,-150,-150,-150, -87};  //WARNING: Min and Max should be symetrical around centre 
-  const int16_t jointCentreDeg[NUM_JOINTS] =     {   0,   0,   0,   0,   0,   0};  //expressed as degrees
-  const int16_t jointMaxDeg[NUM_JOINTS] =        { 150, 112, 150, 150, 150,  87};
+  const int16_t jointMin[NUM_JOINTS] =           { 103, 178, 103, 103, 103, 214};  // 
+  const int16_t jointCentre[NUM_JOINTS] =        { 308, 301, 309, 317, 308, 333};  // all expressed as PWM "ticks" out of 4095
+  const int16_t jointMax[NUM_JOINTS] =           { 513, 438, 513, 513, 513, 452};  // 
+  // Servo direction of rotation per joint. 
+  const int8_t jointDirection[NUM_JOINTS] =      {   1,   1,   1,   1,   1,   1};  // +1 = joint angle (signs as in docs/kinematics.md) increases with ticks; -1 = decreases.  
   // Joint speeds and wait times
   const int16_t servoRotationSpeed[NUM_JOINTS] = { 200,2100, 200, 200, 200, 200}; //For each joint, milliseconds per ROTATION_SPEED_DEGREES of servo travel (including any gearing) from servo datasheet
   const int16_t startWait[NUM_JOINTS] =          { 250,5000, 250, 250, 250, 250}; //Wait time for joint to achieve start position
+  // Degrees of rotation per tick per joint. Calculated from the earlier min/max arcs (degrees / ticks), not measured.
+    //                                                 J1      J2      J3      J4      J5      J6
+  const float degPerTick[NUM_JOINTS] =           { 0.7317, 0.8615, 0.7317, 0.7317, 0.7317, 0.7311}; // degrees of rotation for each PWM "tick" out of 4095.
   const unsigned long diagWait = 15000; //Wait time in milliseconds between publishDiagnostics() 
   // Reflected Binary (Gray) Code to Degrees - Array values (rounded degrees) indexed by 8-bit Gray scale value. This needs to match the specific encoder layout and bit order chosen. See configuration spreadsheet. 
   const int16_t grayCodeToDegreees[256] = {140, 260, 80, 320, 170, 230, 50, 350, 125, 275, 95, 305, 185, 215, 35, 5, 147, 253, 73, 327, 163, 237, 57, 343, 118, 282, 102, 298, 192, 208, 28, 12,
@@ -163,6 +165,14 @@
                                            137, 262, 82, 317, 172, 227, 47, 352, 127, 272, 92, 307, 182, 217, 37, 2, 150, 250, 70, 330, 160, 240, 60, 340, 115, 285, 105, 295, 195, 205, 25, 15, 
                                            143, 257, 77, 323, 167, 233, 53, 347, 122, 278, 98, 302, 188, 212, 32, 8, 144, 255, 75, 324, 165, 234, 54, 345, 120, 279, 99, 300, 189, 210, 30, 9, 
                                            133, 267, 87, 313, 177, 223, 43, 357, 132, 268, 88, 312, 178, 222, 42, 358, 154, 246, 66, 334, 156, 244, 64, 336, 111, 289, 109, 291, 199, 201, 21, 19};
+  // Recorded Poses degrees of rotation +/- from centre
+  const array<array<float, NUM_JOINTS>, NUM_RECORDED_POSES> recordedPose = {{
+     // J1   J2   J3   J4   J5   J6
+     {   0,   0,   0,   0,   0,   0},   // 0 vertical 
+     {   0,  73,  95,  11,  90,  87},   // 1 park (faceplant into holster/bucket)
+     {   0,  45,  95,  11,  90,  87},   // 2 park-lead-low
+     {   0,  30,  95,  11,  90,   0}    // 3 park-lead-high
+   }};
 
 
 //Enumerations and Types
@@ -208,10 +218,6 @@
   uint8_t QTRAgrayCode; // Reflected Binary (Gray) Code calculated from sensor raw values
   static bool do_echo = true;
   bool mpu_status_ok = false;
-  // Test of Array use for recorded Poses
-   array<array<int16_t, NUM_JOINTS>, NUM_RECORDED_POSES> recordedPose = {
-    { 300, 300, 300, 300, 300, 333} // Standing Straight up
-  };
 
 //Library object instantiation
   Adafruit_PWMServoDriver pwm = Adafruit_PWMServoDriver(PCA9685_ADDRESS, Wire);
@@ -322,28 +328,10 @@ void setupRobotArm() { // Setup robot arm data structure and strike initial pose
   #ifdef RTP_TRACE_DEBUG
     Serial.println("setupRobotArm()");
   #endif
-  // Check joint config symmetry so that degree <-> tick mapping will work and calculate centre and step wait accurately.
-  checkConfigSymmetry();
   //Calculate how long the servo takes in milliseconds to travel one tick (/4095) of rotation
   calcJointStepWait();
   // Move arm to starting pose
   setStartPose(); 
-}
-
-void checkConfigSymmetry() { //Check balance of config (max and min travel arcs must be symetrical around centres) so that mapping algorithms work
-  #ifdef RTP_TRACE_DEBUG
-    Serial.println("checkConfigSymmetry()");
-  #endif
-  for (int8_t i = joint1; i <= joint6; i++) { 
-    if ((jointCentre[i]-jointMin[i]) != (jointMax[i]-jointCentre[i])) {
-      Serial.print("WARNING: Joint workspace config (ticks) asymetrical. Joint");
-      Serial.println(i+1);
-    }
-    if ((jointCentreDeg[i]-jointMinDeg[i]) != (jointMaxDeg[i]-jointCentreDeg[i])) {
-      Serial.print("WARNING: Joint workspace config (degrees) asymetrical. Joint");
-      Serial.println(i+1);
-    }
-  }
 }
 
 void calcJointStepWait() { // Calculate how fast each joint moves 
@@ -351,14 +339,6 @@ void calcJointStepWait() { // Calculate how fast each joint moves
      Step size is kept variable for future control over smoothing the robot arm movement.
      Once calculated at setup from configuration data each joint has a fixed wait delay for each step along the way from the previous pose to the target pose.
      Each joint's theoretical servo rotation speed is specified as a time to travel an arc of travel expressed in degrees (usually 60 deg see ROTATION_SPEED_DEGREES) defined in the datasheet.   
-     The total arc of movement of each servo measured during calibration is used to map from degrees to ticks 
-
-     For each joint:
-      the arc of movement (delta) expressed in PWM ticks is jointMax[i]-jointMin[i]
-      the arc of movement (deltaDeg) expressed in degrees is jointMaxDeg[i]-jointMinDeg[i]
-      time to travel the full arc deltaTime) is deltaDeg/ROTATION_SPEED_DEGREES*servoRotationSpeed
-      time to travel one PWM tick is deltaTime/delta
-      time to travel STEP_Size is deltaTime/delta*STEP_SIZE
   */
   #ifdef RTP_TRACE_DEBUG
     Serial.println("calcJointStepWait()");
@@ -367,10 +347,7 @@ void calcJointStepWait() { // Calculate how fast each joint moves
       //Serial.print("stepwait: ");
     #endif
   for (int8_t i = joint1; i <= joint6; i++) { 
-    stepWait[i] = (float)(jointMaxDeg[i]-jointMinDeg[i])
-                  /(float)ROTATION_SPEED_DEGREES * (float)servoRotationSpeed[i]
-                  /(float)(jointMax[i]-jointMin[i]) * STEP_SIZE
-                  ;
+    stepWait[i] = degPerTick[i] / (float) ROTATION_SPEED_DEGREES * (float) servoRotationSpeed[i] * (float) STEP_SIZE;
 
     #ifdef RTP_DEBUG
       //Serial.print(i+1);
@@ -468,24 +445,35 @@ void printPose(const char *label, const int16_t pose[6]) { // Print a pose's joi
   #endif
 }
 
-/* Not currently used, may be useful in the future
-void degreesToTicks(int16_t poseDeg[6], int16_t pose[6]) { // Convert a pose in degrees to a pose in ticks/4095
-  #ifdef RTP_DEBUG
+long jointDegreesToTicks(int8_t joint, float degrees) { // Convert one joint's angle to ticks, rounded to nearest. Not range checked.
+  return jointCentre[joint] + lround(jointDirection[joint] * degrees / degPerTick[joint]);
+}
+
+float jointTicksToDegrees(int8_t joint, int16_t ticks) { // Convert one joint's ticks to an angle in degrees from the zero pose
+  return jointDirection[joint] * (ticks - jointCentre[joint]) * degPerTick[joint];
+}
+
+bool jointInRange(int8_t joint, long ticks) { // True if ticks is within the joint's limits
+  return (ticks >= jointMin[joint]) && (ticks <= jointMax[joint]);
+}
+
+void degreesToTicks(const float poseDeg[NUM_JOINTS], long ticks[NUM_JOINTS]) { // Convert a pose in degrees to ticks.
+  #ifdef RTP_TRACE_DEBUG
     Serial.println("degreesToTicks()");
   #endif
-  for (int8_t i = joint1; i <= joint6; i++) { 
-    pose[i] = map (poseDeg[i],jointMinDeg[i],jointMaxDeg[i],jointMin[i],jointMax[i]);
+  for (int8_t i = joint1; i <= joint6; i++) {
+    ticks[i] = jointDegreesToTicks(i, poseDeg[i]);
   }
 }
-void ticksToDegrees(int16_t pose[6], int16_t poseDeg[6]) { Convert a pose in ticks/4095 to degrees
-  #ifdef RTP_DEBUG
+
+void ticksToDegrees(const int16_t pose[NUM_JOINTS], float poseDeg[NUM_JOINTS]) { // Convert a pose in ticks to degrees
+  #ifdef RTP_TRACE_DEBUG
     Serial.println("ticksToDegrees()");
   #endif
-  for (int8_t i = joint1; i <= joint6; i++) { 
-    poseDeg[i] = map (pose[i],jointMin[i],jointMax[i],jointMinDeg[i],jointMaxDeg[i]);
+  for (int8_t i = joint1; i <= joint6; i++) {
+    poseDeg[i] = jointTicksToDegrees(i, pose[i]);
   }
 }
-*/
 
 bool poseEqual(int16_t pose1[NUM_JOINTS], int16_t pose2[NUM_JOINTS]) {
   // Compare two poses, return true if they're the same
@@ -809,7 +797,7 @@ void setNextJoint (int16_t joint, int16_t ticks) { // Update a single joint to t
     Serial.println(ticks);
     return;
   }
-  if ((ticks <= jointMax[joint]) && (ticks >=jointMin[joint])) {
+  if (jointInRange(joint, ticks)) {
     nextPose[joint] = ticks;
   } else {
     Serial.print("  ERROR: Joint setting out of bounds. Joint");

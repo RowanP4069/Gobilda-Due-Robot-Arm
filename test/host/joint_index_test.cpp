@@ -27,13 +27,15 @@ void setupMPU6050();
 void setupQTRA();
 void setupPCA9685();
 void setupRobotArm();
-void checkConfigSymmetry();
 void calcJointStepWait();
 void setStartPose();
 void setJoint(int8_t joint, int16_t pulseEnd);
 void printPose(const char *label, const int16_t pose[6]);
-void degreesToTicks(int16_t poseDeg[6], int16_t pose[6]);
-void ticksToDegrees(int16_t pose[6], int16_t poseDeg[6]);
+long jointDegreesToTicks(int8_t joint, float degrees);
+float jointTicksToDegrees(int8_t joint, int16_t ticks);
+bool jointInRange(int8_t joint, long ticks);
+void degreesToTicks(const float poseDeg[6], long ticks[6]);
+void ticksToDegrees(const int16_t pose[6], float poseDeg[6]);
 void updateArmState();
 void updateJointState(int8_t joint);
 void incrementStep(int16_t joint);
@@ -79,11 +81,12 @@ int main() {
   // Joint numbers outside 1..6, and a non-number. parseJoint() rejects each
   // one before setNextJoint() is reached; the range check inside setNextJoint()
   // is a second line of defence. Each must be refused and leave nextPose untouched.
+  // 308 ticks is valid on every joint, so only the joint number can cause the refusal.
   // The sketch prints its own "ERROR: usage ..." line for each.
   struct { const char *cmd; } bad[] = {
-    {"joint 0,100"},
-    {"joint 7,100"},
-    {"joint x,100"},
+    {"joint 0,308"},
+    {"joint 7,308"},
+    {"joint x,308"},
   };
   for (auto &c : bad) {
     // Writable copy of the command, since exec() modifies its argument.
@@ -101,12 +104,12 @@ int main() {
   // (Larger tick values are covered in joint_command_test.cpp.)
   {
     char buf[BUF_LENGTH];
-    snprintf(buf, sizeof buf, "joint 3,100");
+    snprintf(buf, sizeof buf, "joint 3,308");
     resetNextPose();
-    std::cout << "joint 3,100 -> ";
+    std::cout << "joint 3,308 -> ";
     exec(buf);
-    bool ok = nextPose[2] == 100;
-    std::cout << "joint 3 = " << (int)nextPose[2] << " (want 100)\n";
+    bool ok = nextPose[2] == 308;
+    std::cout << "joint 3 = " << (int)nextPose[2] << " (want 308)\n";
     if (!ok) failures++;
   }
 

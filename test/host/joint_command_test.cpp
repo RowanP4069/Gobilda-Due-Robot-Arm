@@ -28,13 +28,15 @@ void setupMPU6050();
 void setupQTRA();
 void setupPCA9685();
 void setupRobotArm();
-void checkConfigSymmetry();
 void calcJointStepWait();
 void setStartPose();
 void setJoint(int8_t joint, int16_t pulseEnd);
 void printPose(const char *label, const int16_t pose[6]);
-void degreesToTicks(int16_t poseDeg[6], int16_t pose[6]);
-void ticksToDegrees(int16_t pose[6], int16_t poseDeg[6]);
+long jointDegreesToTicks(int8_t joint, float degrees);
+float jointTicksToDegrees(int8_t joint, int16_t ticks);
+bool jointInRange(int8_t joint, long ticks);
+void degreesToTicks(const float poseDeg[6], long ticks[6]);
+void ticksToDegrees(const int16_t pose[6], float poseDeg[6]);
 void updateArmState();
 void updateJointState(int8_t joint);
 void incrementStep(int16_t joint);
@@ -61,7 +63,7 @@ int main() {
   struct { const char *cmd; int joint; int16_t ticks; } cases[] = {
     {"joint 1,351", 0, 351},
     {"joint 2,430", 1, 430},
-    {"joint 1,95",  0, 95},
+    {"joint 1,103", 0, 103},  // jointMin, the lowest accepted value
   };
   for (auto &c : cases) {
     // -1 marks "not set"; start each case from a clean nextPose[].
@@ -81,8 +83,11 @@ int main() {
   //   -65236            : negative ticks that would wrap the same way
   //   joint 3           : no comma, so no ticks field at all
   //   257, -255         : joint numbers that wrap to valid indexes in an int8_t
-  // The sketch prints its own "ERROR: usage ..." line before each result.
-  const char *bad[] = {"joint 1,65836", "joint 1,4294967596", "joint 1,-65236", "joint 3", "joint 257,100", "joint -255,100"};
+  //   102, 514          : one tick outside joint 1's limits (103 to 513)
+  // The joint number cases use 308 ticks, valid on every joint, so only the
+  // joint number can cause the refusal.
+  // The sketch prints its own "ERROR: ..." line before each result.
+  const char *bad[] = {"joint 1,65836", "joint 1,4294967596", "joint 1,-65236", "joint 3", "joint 257,308", "joint -255,308", "joint 1,102", "joint 1,514"};
   for (auto cmd : bad) {
     for (int i = 0; i < NUM_JOINTS; i++) nextPose[i] = -1;
     char buf[BUF_LENGTH];
