@@ -1,13 +1,13 @@
 partdown 3
-part "M3 cap screw" {
+part "M4 cap screw" {
   material "304 stainless"
   bought
-  designation "ISO 4762 M3 x 16"
-  sketch shank_plan on xy { disc = circle(d: 3 mm) }
-  shank = extrude(shank_plan, 16 mm, down: true)
-  sketch head_plan on xy { disc = circle(d: 5.5 mm) }
-  head = extrude(head_plan, 3 mm)
-  sketch key_plan on head.top { hex = ngon(6, across: 2.5 mm) }
-  key = cut(key_plan, depth: 1.5 mm)
+  designation "ISO 4762 M4 x 18"
+  sketch shank_plan on xy { disc = circle(d: 4 mm) }
+  shank = extrude(shank_plan, 18 mm, down: true)
+  sketch head_plan on xy { disc = circle(d: 7 mm) }
+  head = extrude(head_plan, 4 mm)
+  sketch key_plan on head.top { hex = ngon(6, across: 3 mm) }
+  key = cut(key_plan, depth: 2 mm)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
 }

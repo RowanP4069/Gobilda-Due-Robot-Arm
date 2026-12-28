@@ -8,7 +8,7 @@ part "Parking station" {
   // rough: the servo gap and both seat heights come from the CAD model, and are not yet checked on the parked arm
   param servo_gap = 3 mm in 1..8 mm "Gap, gripper servo to steel"
   param side_seat = 3 mm in 2..6 mm "Side plate seat above table"
-  param servo_step = 4 mm in 1..8 mm "Servo plate seat above side plate seat"
+  param servo_step = 3.5 mm in 1..8 mm "Servo plate seat above side plate seat"
   param steel_t = 20 mm in 18..22 mm "Steel base thickness"
   param standoff_spacing = 67.9 mm in 64..72 mm "Between the two standoffs"
   param standoff_in = 29.7 mm in 26..34 mm "Standoffs in from steel edge"
@@ -26,8 +26,10 @@ part "Parking station" {
   let servo_in = servo_gap + 29.7 mm
   let reach = servo_gap + 65 mm
   let slot_x = standoff_spacing / 2
-  // Face of the shoulder that the keeper bolts to, just behind the standoffs
-  let keeper_y = standoff_in + 3.8 mm
+  // Inner face of the shoulder. It stops short of the standoffs' backs, so that the keeper clamps on them first
+  let shoulder_y = standoff_in + 2.8 mm
+  // Where the keeper rests, on the backs of the standoffs
+  let keeper_y = standoff_in + 3.5 mm
   let bolt_z = top_z + 7 mm
 
   // Floor: stands on the table, and its top is the side plate's seat
@@ -43,8 +45,8 @@ part "Parking station" {
   // Flange: lies over the steel, and clears the second pair of standoffs
   sketch flange_plan on xy(flange_z) {
     lobes = rect(length, 36 mm, center: [0, 17 mm])
-    left_slot = slot(from: [-slot_x, standoff_in - 1 mm], to: [-slot_x, 60 mm], width: 7 mm)
-    right_slot = slot(from: [slot_x, standoff_in - 1 mm], to: [slot_x, 60 mm], width: 7 mm)
+    left_slot = slot(from: [-slot_x, standoff_in - 1.5 mm], to: [-slot_x, 60 mm], width: 8 mm)
+    right_slot = slot(from: [slot_x, standoff_in - 1.5 mm], to: [slot_x, 60 mm], width: 8 mm)
     outline = lobes - left_slot - right_slot
   }
   flange = extrude(flange_plan, flange_t)
@@ -55,10 +57,10 @@ part "Parking station" {
   }
   servo_seat = extrude(step_plan, seat_top)
 
-  // Inner stops for the side plate, with a bay between them for the IMU. The left slopes print without support, and the right ones match them
+  // Inner stops for the side plate, with a bay between them for the IMU. Both run out to the ends, level with the servo seat and joined to the end guides, so there are no small notches
   sketch stop_plan on xz(servo_in) {
-    left_stop = polygon([[-40 mm - seat_top, 0], [-40 mm, seat_top], [-5.6 mm - servo_step, seat_top], [-5.6 mm, side_seat], [-5.6 mm, 0]])
-    right_stop = polygon([[18.4 mm - servo_step, side_seat], [18.4 mm, seat_top], [53 mm - servo_step, seat_top], [53 mm, side_seat], [53 mm, 0], [18.4 mm - servo_step, 0]])
+    left_stop = polygon([[-half, 0], [-half, seat_top], [-5.6 mm - servo_step, seat_top], [-5.6 mm, side_seat], [-5.6 mm, 0]])
+    right_stop = polygon([[18.4 mm - servo_step, side_seat], [18.4 mm, seat_top], [half, seat_top], [half, 0], [18.4 mm - servo_step, 0]])
   }
   side_stops = extrude(stop_plan, side_in - 0.5 mm - servo_in)
 
@@ -91,14 +93,14 @@ part "Parking station" {
 
   // Shoulder between the standoffs, that the upright keeper bolts to. Its left end slopes to print without support, and the right end matches
   // why: Rowan wanted no keeper bolts through the flange
-  sketch shoulder_plan on xz(-keeper_y) {
+  sketch shoulder_plan on xz(-shoulder_y) {
     outline = polygon([[-28 mm, flange_z + 1 mm], [-28 mm, top_z], [-15 mm, top_z + 13 mm], [15 mm, top_z + 13 mm], [28 mm, top_z], [28 mm, flange_z + 1 mm]])
   }
-  shoulder = extrude(shoulder_plan, 11 mm)
+  shoulder = extrude(shoulder_plan, 10 mm)
   shoulder_root = fillet(edges(flange.top, shoulder.front, concave), 3 mm)
 
   // Keeper screws go in from outside, level, above the flange
-  keeper_holes = hole(shoulder.front, at: [[-12 mm, bolt_z], [12 mm, bolt_z]], d: 3.4 mm)
+  keeper_holes = hole(shoulder.front, at: [[-12 mm, bolt_z], [12 mm, bolt_z]], d: 4.5 mm)
 
   // Slots to bolt on a switch bracket later, recessed below for screw heads
   sketch switch_plan on xy {

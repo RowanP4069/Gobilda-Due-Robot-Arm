@@ -9,5 +9,5 @@ assembly "Robot arm parking station" {
   joint screw_mount = fixed(station.screw_seats, screws.seat)
   // Nuts sit on the floor of their pockets, in the keeper's back
   joint nut_mount = fixed(keeper.nut_floors, nuts.seat)
-  fit threads = threaded(screws, nuts, pitch: 0.5 mm)
+  fit threads = threaded(screws, nuts, pitch: 0.7 mm)
 }

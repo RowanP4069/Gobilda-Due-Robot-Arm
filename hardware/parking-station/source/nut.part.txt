@@ -1,9 +1,9 @@
 partdown 3
-part "M3 hex nut" {
+part "M4 hex nut" {
   material "304 stainless"
   bought
-  designation "ISO 4032 M3"
-  sketch plan on xy { outline = ngon(6, across: 5.5 mm) - circle(d: 2.6 mm) }
-  body = extrude(plan, 2.4 mm)
+  designation "ISO 4032 M4"
+  sketch plan on xy { outline = ngon(6, across: 7 mm) - circle(d: 3.3 mm) }
+  body = extrude(plan, 3.2 mm)
   frame seat = place(body.top, at: [0, 0])
 }

@@ -7,7 +7,7 @@
 ## Next actions
 1. On the arm: confirm `jointDirection` for each joint, and measure degrees per tick to check `degPerTick`. On the scope, with servo power off: measure the PCA9685 PWM period.
 2. Fix #5, then tag v3.0.1. Includes a minimal `start` and `park` sequence with a duration per step; the poses are in `recordedPose`. #10 needs the same all-or-nothing pose check.
-3. Parking station: on the parked card prototype, measure the sizes listed in `hardware/parking-station/README.md`. Update the model, then print.
+3. Parking station: card prototype measured and model updated. Do the two checks left in `hardware/parking-station/README.md`, then print.
 4. Finger skins V2: cut and fit, then remeasure joint 6 closed (214 ticks with V1).
 5. CAD: base, Links 1–4 and gripper modelled as built, and assembled in `cad/arm.FCStd` with adjustable joint angles (no limits yet). Next: link masses and centres of mass for the URDF; fill in the blank Link 4 quantities in `parts-list.csv`. Measured so far: idle finger (gear, hub, V1 skins, screws) 45 g, centre of mass about 25 mm from its shaft axis; its shaft and collar 17.5 g; flanged bearings 6.7 g the pair.
 
