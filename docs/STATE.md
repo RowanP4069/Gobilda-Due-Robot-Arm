@@ -8,7 +8,7 @@
 1. On the arm: confirm `jointDirection` for each joint, and measure degrees per tick to check `degPerTick`. On the scope, with servo power off: measure the PCA9685 PWM period.
 2. Fix #5, then tag v3.0.1. Includes a minimal `start` and `park` sequence with a duration per step; the poses are in `recordedPose`. #10 needs the same all-or-nothing pose check.
 3. Parking station: card prototype measured and model updated. Do the two checks left in `hardware/parking-station/README.md`, then print.
-4. Finger skins V2: cut and fit, then remeasure joint 6 closed (214 ticks with V1).
+4. Finger skins V2 (fitted): remeasure joint 6 closed (214 ticks with V1).
 5. CAD: base, Links 1–4 and gripper modelled as built, and assembled in `cad/arm.FCStd` with adjustable joint angles (no limits yet). Next: link masses and centres of mass for the URDF; fill in the blank Link 4 quantities in `parts-list.csv`. Measured so far: idle finger (gear, hub, V1 skins, screws) 45 g, centre of mass about 25 mm from its shaft axis; its shaft and collar 17.5 g; flanged bearings 6.7 g the pair.
 
 ## Open questions
@@ -29,8 +29,7 @@
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: new centres and limits in the sketch; symmetry check removed; four recorded poses and the conversions in degrees; host tests updated and extended.
-- Decided: poses in degrees, ticks internally; vertical is pose 0; keep the PCA9685 until the GIGA.
-- Opened: #10 (`pose` command validation). Parked: trajectories, `speed`, `stop`.
-- Not done: joint directions, and the range test on joints 1, 3, 4 and 5. The new sketch compiles and passes the host tests, but hasn't been run on the arm.
-- Next: finish and check the park bucket prototype, then action 1.
+- Changed: parking station model, print files and README, after measuring the card prototype. V2 finger skins fitted.
+- Decided: keeper clamps on the standoffs, M4 x 18 screws, servo plate seat shimmed to fit, inner stops run to both ends.
+- Not done: joint 6 closed with the V2 skins. The controller sketch still hasn't been run on the arm.
+- Next: the two checks in action 3, then order the print.
