@@ -43,3 +43,5 @@ One dated line each. All entries are Rowan's call.
 - 2026-12-28 — Parking station: the keeper clamps on the standoffs, not the shoulder. Two M4 x 18 screws. Servo plate seat printed 0.5 mm low and shimmed to fit. Inner stops run to both ends.
 - 2026-12-28 — Start-up (#5): if the arm is not parked at boot, the sketch reports an error and refuses to move until the operator parks it by hand and restarts.
 - 2026-12-28 — The way from park to vertical is the tucked route in park-pose.md: the gripper stays tucked in while the elbow lifts.
+- 2026-12-28 — Start-up (#5): when parked at boot, the servo outputs are turned off (`setPWM(port, 0, 4096)`) and the arm waits for a typed `start`.
+- 2026-12-28 — Start-up (#5): `start` checks servo current for overload. It does not check tilt with the MPU6050.

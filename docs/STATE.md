@@ -12,7 +12,6 @@
 5. CAD: base, Links 1–4 and gripper modelled as built, and assembled in `cad/arm.FCStd` with adjustable joint angles (no limits yet). Next: link masses and centres of mass for the URDF; fill in the blank Link 4 quantities in `parts-list.csv`. Measured so far: idle finger (gear, hub, V1 skins, screws) 45 g, centre of mass about 25 mm from its shaft axis; its shaft and collar 17.5 g; flanged bearings 6.7 g the pair.
 
 ## Open questions
-- #5: when the arm is parked at boot, are the servo outputs turned off to wait for a typed `start`? Should `start` also check tilt with the MPU6050, and servo current for overload?
 - Are the servos on joints 1, 3, 4 and 5 clamped short of their rated travel, like joint 6? The park pose and the route from it are within reach; full travel is not tested.
 - Pin core and library versions with arduino-cli sketch.yaml profiles?
 
@@ -32,6 +31,6 @@
 ## Last session
 - Changed: parked switch fitted on D50; `jointDirection` set; heavier servo supply leads.
 - Tested with a bench sketch: joint directions, park pose, and the powered route from park to vertical.
-- Decided: refuse to move at boot unless parked; the tucked route, because the elbow stalls stretched out.
+- Decided: refuse to move at boot unless parked; outputs off until `start`, which checks current; the tucked route.
 - Not done: the controller sketch still hasn't been run on the arm. Joint 6 closed with the V2 skins.
 - Next: #5.
