@@ -12,6 +12,7 @@ with servos driven through an Adafruit PCA9685 I2C PWM board.
 |---|---|
 | `RTP_Gobilda_Robot_Arm_Due_Controller/` | Main controller sketch |
 | `tools/pca9685/` | PCA9685 oscillator calibration and servo test sketches |
+| `tools/Joint_Angle_Test/` | Moves the arm from park to vertical in steps, with tilt and servo current readings |
 | `experiments/` | MPU6050 and QTRX reflectance-array tests |
 | `hardware/gray-encoder/` | Gray-code base encoder disc (LaTeX and PDF), encoding spreadsheet |
 | `hardware/parking-station/` | 3D-printed station that holds the parked arm (draft): STL, STEP and source |

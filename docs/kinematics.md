@@ -1,13 +1,13 @@
 # Kinematics
 
-Forward kinematics of the arm, in the same form as the earlier Braccio work. Lengths come from the CAD model (`cad/arm.FCStd`), in mm. Not yet checked against the real arm's movement.
+Forward kinematics of the arm, in the same form as the earlier Braccio work. Lengths come from the CAD model (`cad/arm.FCStd`), in mm. The zero pose is set on the arm and the direction of joints 1 to 5 is checked. Park to vertical measured 179.9 degrees of gripper tilt, against 179.3 calculated. The lengths are not checked.
 
 ## Frame and zero pose
 
 - Base frame: origin on the base rotation axis at the underside of the steel plate. X front (the side the shoulder servo label faces), Y left, Z up.
 - Zero pose: every joint at 0, arm vertical, wrist rotation square to the base.
 - Joint variables JV1 to JV5 are geometric angles, right-handed: base and wrist rotation about +Z, shoulder, elbow and wrist pitch about +X. A positive shoulder angle leans the arm towards -Y (right).
-- They are not servo angles. Gear ratios, directions and zero offsets are not included.
+- They are not servo angles. `jointCentre`, `jointDirection` and `degPerTick` in the controller sketch convert them to servo ticks.
 
 ## End effector pose
 
@@ -26,7 +26,7 @@ $$E = R_z(JV_1)\ T_z(259)\ T_x(6.4)\ R_x(JV_2)\ T_z(96)\ R_x(JV_3)\ T_z(104)\ R_
 
 E is the tool centre point, placed where the gripper grasps, as is usual for a gripper (ROS REP 120 defines the gripper frame this way). The gripper origin acts as the flange: with a different tool, only the last two terms change.
 
-E is a nominal point. The fingers are in front of the wrist rotation axis, so wrist rotation swings E around a 42 mm radius. In the model the shut fingers touch 2.3 mm to the left of E (+Y), because both lean 1.5 degrees; this is left out. The foam outline is only good to about 2 mm.
+E is a nominal point. The fingers are in front of the wrist rotation axis, so wrist rotation swings E around a 42 mm radius. In the model, which still has the V1 skins, the shut fingers touch 2.3 mm to the left of E (+Y), because both lean 1.5 degrees; this is left out. The foam outline is only good to about 2 mm. The V2 skins are designed to meet along about 65 mm of their length, not at one point.
 
 ## Position of E
 

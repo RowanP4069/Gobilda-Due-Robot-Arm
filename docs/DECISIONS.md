@@ -41,3 +41,5 @@ One dated line each. All entries are Rowan's call.
 - 2026-12-27 — Keep the PCA9685 until the move to the Arduino GIGA.
 - 2026-12-27 — Parking station is a 3D print (filament, print service), not bent sheet. The keeper bolts to a shoulder on the station, not through the flange.
 - 2026-12-28 — Parking station: the keeper clamps on the standoffs, not the shoulder. Two M4 x 18 screws. Servo plate seat printed 0.5 mm low and shimmed to fit. Inner stops run to both ends.
+- 2026-12-28 — Start-up (#5): if the arm is not parked at boot, the sketch reports an error and refuses to move until the operator parks it by hand and restarts.
+- 2026-12-28 — The way from park to vertical is the tucked route in park-pose.md: the gripper stays tucked in while the elbow lifts.
