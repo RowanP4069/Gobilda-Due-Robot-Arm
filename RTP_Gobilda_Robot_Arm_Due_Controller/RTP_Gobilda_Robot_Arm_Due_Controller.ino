@@ -74,7 +74,7 @@
       D4 - (Output) Current Sensor, Multiplexor Selector S2
       D20- (Wire I2C bus) Currently on Wire bus: PCA9685
       D21- (Wire I2C bus)
-      D50- (Input)  Parked switch, LOW = parked (not used by the code yet)
+      D50- (Input)  Parked switch, LOW = parked
       D52- (Output) Base Rotation encoder, selector/control even
       D53- (Output) Base Rotation encoder, selector/control odd    
       D70- (Wire1 I2C bus) Currently on Wire1 bus: MPU6050
@@ -149,7 +149,7 @@
   const int16_t jointCentre[NUM_JOINTS] =        { 308, 301, 309, 317, 308, 333};  // all expressed as PWM "ticks" out of 4095
   const int16_t jointMax[NUM_JOINTS] =           { 513, 438, 513, 513, 513, 452};  // 
   // Servo direction of rotation per joint. 
-  const int8_t jointDirection[NUM_JOINTS] =      {   1,   1,   1,   1,   1,   1};  // +1 = joint angle (signs as in docs/kinematics.md) increases with ticks; -1 = decreases.  
+  const int8_t jointDirection[NUM_JOINTS] =      {  -1,   1,   1,  -1,  -1,   1};  // +1 = joint angle (signs as in docs/kinematics.md) increases with ticks; -1 = decreases.  
   // Joint speeds and wait times
   const int16_t servoRotationSpeed[NUM_JOINTS] = { 200,2100, 200, 200, 200, 200}; //For each joint, milliseconds per ROTATION_SPEED_DEGREES of servo travel (including any gearing) from servo datasheet
   const int16_t startWait[NUM_JOINTS] =          { 250,5000, 250, 250, 250, 250}; //Wait time for joint to achieve start position
