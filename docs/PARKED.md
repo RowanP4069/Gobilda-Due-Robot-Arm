@@ -26,3 +26,4 @@ Not active. Move to STATE.md "Next actions" when picked up (max 5 active).
 - 3D printed skin in stages (joint caps, then half shells, then full shells), by a print service or makerspace, starting with a fit test piece. Check added mass against shoulder torque, servo cooling and cable clearance.
 - Wrist rotation zero: the clamping hub sits on a round 1911 shaft with no rotational registration, so zero is lost when the gripper is reattached. Options: witness mark, keyed shaft, printed alignment jig, software zero trim stored in flash.
 - Mark the base rotation zero with something more permanent than pen; then set the base model's front direction to match.
+- "Parked" LED on the parking station. Suggested pin D26 with 470 ohm or more, not yet checked against the shields.

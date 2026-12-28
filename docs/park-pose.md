@@ -50,4 +50,4 @@ A 3D print. Dimensions, print files and what still needs measuring are in
   servo plate, about 11 mm from the servo and 22 mm above the table.
 - Normally open contact from the input pin to GND, with a 1 kOhm pull-up to 3.3 V. Pressed reads LOW;
   a broken wire reads "not parked".
-- Suggested pins, not yet checked against the shields: D24 switch, D26 LED (470 ohm or more).
+- Input pin: D50.

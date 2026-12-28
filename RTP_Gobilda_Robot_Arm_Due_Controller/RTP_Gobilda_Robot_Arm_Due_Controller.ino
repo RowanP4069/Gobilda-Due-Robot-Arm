@@ -74,6 +74,7 @@
       D4 - (Output) Current Sensor, Multiplexor Selector S2
       D20- (Wire I2C bus) Currently on Wire bus: PCA9685
       D21- (Wire I2C bus)
+      D50- (Input)  Parked switch, LOW = parked (not used by the code yet)
       D52- (Output) Base Rotation encoder, selector/control even
       D53- (Output) Base Rotation encoder, selector/control odd    
       D70- (Wire1 I2C bus) Currently on Wire1 bus: MPU6050
