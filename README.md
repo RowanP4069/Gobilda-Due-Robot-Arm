@@ -4,8 +4,8 @@ with servos driven through an Adafruit PCA9685 I2C PWM board.
 
 **Status:** restarted December 2026 after a pause. See [docs/STATE.md](docs/STATE.md).
 
-> ⚠️ The current controller (V3) has a known start-up bug that can drive the shoulder servo
-> outside its safe pulse range. Do not run motion commands with servo power on until it is fixed.
+> ⚠️ The new start-up sequence passes its PC tests but has not yet been run on the arm.
+> Until it has, keep clear of the arm and be ready to switch off the servo supply.
 
 ## Layout
 | Folder | Contents |

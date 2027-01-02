@@ -6,7 +6,7 @@
 
 ## Next actions
 1. On the scope, with servo power off: measure the PCA9685 PWM period.
-2. Fix #5, then tag v3.0.1. Includes a minimal `start` and `park` sequence with a duration per step; the poses are in `recordedPose`, and the extra steps between them are in `docs/park-pose.md`. #10 needs the same all-or-nothing pose check.
+2. Bench test #5 and #9, which are fixed in code. First with the servo supply off: diagnostics print without hanging (#9), and `start` reports an unparking failure. Then with the supply on: `start` runs to vertical (#5). Then tag v3.0.1 and add a `park` command, allowing time for the arm to settle before the park switch is read.
 3. Parking station: card prototype measured and model updated. Do the two checks left in `hardware/parking-station/README.md`, then print.
 4. Finger skins V2 (fitted): remeasure joint 6 closed (214 ticks with V1).
 5. CAD: base, Links 1–4 and gripper modelled as built, and assembled in `cad/arm.FCStd` with adjustable joint angles (no limits yet). Next: link masses and centres of mass for the URDF; fill in the blank Link 4 quantities in `parts-list.csv`. Measured so far: idle finger (gear, hub, V1 skins, screws) 45 g, centre of mass about 25 mm from its shaft axis; its shaft and collar 17.5 g; flanged bearings 6.7 g the pair.
@@ -17,7 +17,8 @@
 
 ## Where things live
 - Bugs and fixes: GitHub issues. Label `hardware-risk` = fix before any powered motion.
-- Main sketch: RTP_Gobilda_Robot_Arm_Due_Controller/
+- Main sketch, with its call tree and state diagrams: RTP_Gobilda_Robot_Arm_Due_Controller/
+- Host tests, which run the main sketch on a PC: test/host/
 - PCA9685 calibration and test sketches: tools/pca9685/
 - Park to vertical test sketch, with tilt and current readings: tools/Joint_Angle_Test/
 - IMU and reflectance-array tests: experiments/
@@ -29,8 +30,8 @@
 - Build history and write-ups: see README links
 
 ## Last session
-- Changed: parked switch fitted on D50; `jointDirection` set; heavier servo supply leads.
-- Tested with a bench sketch: joint directions, park pose, and the powered route from park to vertical.
-- Decided: refuse to move at boot unless parked; outputs off until `start`, which checks current; the tucked route.
-- Not done: the controller sketch still hasn't been run on the arm. Joint 6 closed with the V2 skins.
-- Next: #5.
+- Changed: the main sketch now stays off at boot, and `start` runs the recorded poses from park to vertical with overload, park switch and alarm handling (#5). MPU6050 sensor pointers set (#9). Host tests rebuilt.
+- Tested: host tests pass and the sketch compiles for the Due. Buzzer tested on a breadboard.
+- Decided: start and park are lists of poses in `recordedPose`; on an unrecoverable error, sound the alarm and turn the servos off.
+- Not done: the controller sketch still hasn't been run on the arm. No `park` command yet. Joint 6 closed with the V2 skins.
+- Next: bench test #5 and #9.

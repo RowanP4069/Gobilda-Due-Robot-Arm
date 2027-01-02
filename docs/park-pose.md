@@ -24,21 +24,27 @@ fingers folded back. The gripper frame carries the weight, not the fingers or ge
 
 ## Recorded poses
 Angles in degrees from the zero pose, signs as in kinematics.md; gripper in degrees from its servo centre (333 ticks).
-Not to be sent by the controller sketch until the extra steps below are added (#5).
+The controller sketch holds the same poses in `recordedPose`. `start` moves through them at 50 ms per tick, about
+15 deg/s. That sequence passes its PC tests but has not been run on the arm by the controller sketch yet.
 
 | `recordedPose` | Name | Base | Shoulder | Elbow | Wrist pitch | Wrist rotation | Gripper |
 |---|---|---|---|---|---|---|---|
 | 0 | vertical | 0 | 0 | 0 | 0 | 0 | 0 |
-| 1 | park | 0 | 73 | 95 | 11 | 90, servo faces the base | 87, folded back |
-| 2 | park-lead-low | 0 | 45 | 95 | 11 | 90 | 87 |
-| 3 | park-lead-high | 0 | 30 | 95 | 11 | 90 | 0, fingers out sideways |
+| 1 | parked | 0 | 73 | 95 | 11 | 90, servo faces the base | 87, folded back |
+| 2 | parkStep2 | 0 | 45 | 95 | 11 | 90 | 87 |
+| 3 | parkStep3 | 0 | 30 | 95 | 11 | 90 | 0, fingers out sideways |
+| 4 | parkStep4 | 0 | 0 | 95 | 70 | 90 | 0 |
+| 5 | parkStep5 | 0 | 0 | 0 | 100 | 90 | 0 |
 
-- Leaving park runs 1, 2, 3, 0; parking runs 0, 3, 2, 1. Each pose is reached before the next starts. Going from 3 to 0
-  needs the extra steps below: with the arm stretched out, the elbow stalled just short of level.
+- Leaving park runs 1, 2, 3, 4, 5, 0; parking runs 0, 5, 4, 3, 2, 1. Each pose is reached before the next starts.
 - 1 to 2 moves only the shoulder: the gripper goes outward and up, away from the steel.
-- The fingers unfold between 2 and 3, before the wrist rotates between 3 and 0.
+- The fingers unfold between 2 and 3, before the wrist rotates between 5 and 0.
+- 4 and 5 keep the gripper tucked in while the elbow lifts. Going straight from 3 to 0, with the arm stretched out, the
+  elbow stalled just short of level.
+- Different from the route tested below, where one joint moved at a time: shoulder and wrist pitch move together from
+  3 to 4, elbow and wrist pitch from 4 to 5, and wrist pitch and wrist rotation from 5 to 0.
 - Clearance above the table in the model, in any order of joint movement: at least 24 mm from 2 to 3, and 60 mm
-  from 3 to 0. That was without the extra steps, and wiring and contact between the arm's own parts are not checked.
+  going straight from 3 to 0. Poses 4 and 5, wiring, and contact between the arm's own parts are not checked.
 
 ## Route from park to vertical
 Run once on the arm, one joint at a time at about 15 deg/s, with `tools/Joint_Angle_Test`. Nothing touched and no wires pulled

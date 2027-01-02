@@ -4,7 +4,6 @@ Not active. Move to STATE.md "Next actions" when picked up (max 5 active).
 - Migrate wrist IMU from MPU6050 to BNO085; the getEvent() hang is #9; diagnostic publish rate may be too slow for IMU data (averaging?).
 - Use IMU data as positional feedback for the arm. One use: check the wrist's tilt against a stored parked reading before `start`.
 - Servo position feedback: tap the internal 5 kOhm pot wiper on each servo (buffered, 3.3 V max, external ADC), so start-up can begin from the arm's actual pose.
-- Integrate the 6-channel current sensor shield into the controller.
 - I2C fast mode (Wire.setClock(400000)) for the PCA9685 bus.
 - Base encoder: confirm QTRX control-pin usage; replace the fixed 500 threshold with calibration.
 - Joint step-wait timing uses no-load datasheet speeds; add an allowance for load.
@@ -13,7 +12,7 @@ Not active. Move to STATE.md "Next actions" when picked up (max 5 active).
 - Command: `off`, to stop the pulses to all servos (`setPWM(port, 0, 4096)` on every port, as in the zeroing test sketch). The arm may go limp, so use it only when parked or supported. The sketch no longer knows the arm's position afterwards, so the next move must go through `start`.
 - Command: `stop`, to halt a move and hold position.
 - Command: `speed <percent>`, scaling the duration of whole moves, default 100. Not a per-joint speed cap.
-- Trajectories: sequences of poses, each with a duration; all joints start and finish together. Extends the park sequence from #5.
+- Trajectories: give each pose a duration, so all joints start and finish together. The sketch already runs lists of poses, each with a speed (#5).
 - Make STEP_SIZE adjustable from the command line (requires #4 fixed first).
 - Drive servo PWM directly from the board instead of the PCA9685, when moving to the GIGA. Converting the centres and limits to microseconds needs the PCA9685's real PWM period, measured while it is still fitted (calculated: 4.864 µs per tick, against 4.883 nominal).
 - ticksToMicros(), for comparing diagnostics with servo specs and the oscilloscope.
