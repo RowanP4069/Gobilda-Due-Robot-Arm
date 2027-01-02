@@ -5,6 +5,7 @@
 .theia/
 .vscode/
 .idea/
+cmake-build-*/
 build/
 # LaTeX build output
 *.aux

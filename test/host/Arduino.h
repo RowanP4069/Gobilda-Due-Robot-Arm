@@ -12,6 +12,16 @@
 #include <sstream>
 #include <string>
 
+#ifdef _WIN32 // MinGW has no strsep(), which the sketch uses to split command lines
+static inline char *strsep(char **s, const char *delim) {
+  char *start = *s;
+  if (!start) return nullptr;
+  char *end = start + strcspn(start, delim);
+  if (*end) { *end = 0; *s = end + 1; } else *s = nullptr;
+  return start;
+}
+#endif
+
 typedef bool boolean;
 typedef uint8_t byte;
 typedef uint16_t word;
